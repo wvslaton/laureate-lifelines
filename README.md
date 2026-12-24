@@ -38,6 +38,8 @@ Fields in `people.json`:
 
 Prize codes: `phy`, `che`, `med`, `lit`, `pea`, `eco`, `fie`.
 
+Files in `src/public/` are published exactly as they are. The `google….html` file there proves to Google Search Console that the site is yours, so leave it in place.
+
 ## Try it on your computer
 
 You need Python 3.9 or later and nothing else.

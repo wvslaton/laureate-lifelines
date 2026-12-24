@@ -7,6 +7,7 @@ Needs only Python 3.9 or later.
 """
 import base64
 import json
+import shutil
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -69,6 +70,7 @@ def main():
     SITE.mkdir(exist_ok=True)
     out = SITE / "index.html"
     out.write_text(page, encoding="utf-8")
+    shutil.copytree(SRC / "public", SITE, dirs_exist_ok=True)  # published exactly as they are
     print(f"Built {out.relative_to(ROOT)}: {len(people)} laureates, {out.stat().st_size // 1024} KB")
 
 
