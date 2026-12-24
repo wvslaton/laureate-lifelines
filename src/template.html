@@ -210,9 +210,9 @@ function dec(s){const [y,m,d]=s.split("-").map(Number);return m?y+(m-1)/12+((d||
 const now=new Date(), TODAY=now.getFullYear()+now.getMonth()/12+(now.getDate()-1)/365;
 const awT=a=>a.y+(a.c==="fie"?.6:.94);
 const ADULT=20, byId=new Map();
-PEOPLE.forEach((p,i)=>{p.i=i;p.B=dec(p.b);p.D=p.d?dec(p.d):TODAY;p.alive=!p.d&&!p.org;byId.set(p.id,p);
+PEOPLE.forEach((p,i)=>{p.i=i;p.B=dec(p.b);p.D=p.d?dec(p.d):TODAY;p.alive=!p.d;byId.set(p.id,p);
   p.S=fold([p.n,p.nat,p.bp,p.bc,...p.a.flatMap(a=>[a.y,a.t,a.k,a.at,a.ac,CATS[a.c].n])].filter(Boolean).join(" "))});
-const fmt=s=>{const [y,m,d]=s.split("-").map(Number);return m&&d?`${d} ${["January","February","March","April","May","June","July","August","September","October","November","December"][m-1]} ${y}`:String(y)};
+const fmt=s=>{const [y,m,d]=s.split("-").map(Number);return m?`${d?d+" ":""}${["January","February","March","April","May","June","July","August","September","October","November","December"][m-1]} ${y}`:String(y)};
 function age(p,t){ // whole years at death or today; exact when full dates are known
   const e=t||(p.d||[now.getFullYear(),now.getMonth()+1,now.getDate()].map((v,i)=>String(v).padStart(i?2:4,"0")).join("-"));
   const b=p.b.split("-").map(Number),x=e.split("-").map(Number);let r=x[0]-b[0];
@@ -257,11 +257,12 @@ function relation(p,kind){ // Set of people related to p, among the prizes shown
     else if(kind==="seen"){ if(active(q).some(a=>awT(a)>p.B+ADULT&&awT(a)<=p.D))o.add(q) } }
   return o}
 const livingIn=y=>pool().filter(p=>!p.org&&p.B<y+1&&p.D>=Math.min(y+1,TODAY)); // at the end of year y, or today
+const activeIn=y=>pool().filter(p=>p.org&&p.B<y+1&&p.D>=Math.min(y+1,TODAY));
 const heldBy=(p,y)=>active(p).some(a=>a.y<=y);
 let match=null;
 function build(){
   const words=fold(S.q).split(/\s+/).filter(Boolean);
-  match=S.sel&&!S.sel.org&&S.rel?relation(S.sel,S.rel):S.year!=null?new Set(livingIn(S.year)):S.solvay?new Set(SOLVAY[S.solvay].p.map(k=>byId.get(k))):null;
+  match=S.sel&&!S.sel.org&&S.rel?relation(S.sel,S.rel):S.year!=null?new Set([...livingIn(S.year),...activeIn(S.year)]):S.solvay?new Set(SOLVAY[S.solvay].p.map(k=>byId.get(k))):null;
   let r=pool().filter(p=>(!S.live||p.alive)&&words.every(w=>p.S.includes(w))&&(!S.hide||!match||match.has(p)||p===S.sel));
   const key={award:p=>first(p).y*10+CK.indexOf(first(p).c),birth:p=>p.B,age:p=>-(p.D-p.B)}[S.sort];
   if(S.sort==="name")r.sort((a,b)=>sur(a).localeCompare(sur(b)));
@@ -319,12 +320,12 @@ const FAME=new Set("marie-curie albert-einstein niels-bohr max-planck werner-hei
 function bar(g,p,y,h,faded){ // one life: thin before the prize, thick after it
   const a=first(p),col=C[a.c],xb=X(p.B),xd=X(p.D),xa=X(awT(a)),big=S.view!=="overview";
   const thin=big?1.5:Math.min(1.5,Math.max(1,h*.3)),thick=big?(S.view==="detailed"?10:9):Math.max(1.6,Math.min(12,h*.72));
-  g.fillStyle=C.hair;const e=Math.min(xa,p.org?xa:Math.max(xd,xb));g.fillRect(xb,y-thin/2,Math.max(1,e-xb),thin);
-  if(!p.org&&xd>xa){g.fillStyle=col;
+  g.fillStyle=C.hair;const e=Math.min(xa,Math.max(xd,xb));g.fillRect(xb,y-thin/2,Math.max(1,e-xb),thin);
+  if(xd>xa){g.fillStyle=col;
     if(p.alive){const tipw=big?7:Math.min(5,thick);g.beginPath();g.moveTo(xa,y-thick/2);g.lineTo(xd,y-thick/2);g.lineTo(xd+tipw,y);g.lineTo(xd,y+thick/2);g.lineTo(xa,y+thick/2);g.closePath();g.fill()}
     else g.fillRect(xa,y-thick/2,Math.max(1.5,xd-xa),thick)}
-  if(big||h>9||p.org)for(const w of p.a){const on=S.cats.has(w.c),x=X(awT(w)),r=big?5:Math.min(4,h*.36);g.beginPath();g.arc(x,y,r,0,7);g.fillStyle=on?C[w.c]:C.sheet;g.fill();g.lineWidth=on?2:1.5;g.strokeStyle=on?C.sheet:C[w.c];g.stroke()}
-  if(big&&!faded&&!p.org){g.fillStyle=C.ink2;g.font='12px "Libre Franklin",sans-serif';const s=String(age(p).v),x=xd+(p.alive?11:6);if(x+16<W)g.fillText(s,x,y+4)}
+  if(big||h>9||xd<xa)for(const w of p.a){const on=S.cats.has(w.c),x=X(awT(w)),r=big?5:Math.min(4,h*.36);g.beginPath();g.arc(x,y,r,0,7);g.fillStyle=on?C[w.c]:C.sheet;g.fill();g.lineWidth=on?2:1.5;g.strokeStyle=on?C.sheet:C[w.c];g.stroke()}
+  if(big&&!faded){g.fillStyle=C.ink2;g.font='12px "Libre Franklin",sans-serif';const s=String(age(p).v),x=xd+(p.alive?11:6);if(xd>=xa&&x+16<W)g.fillText(s,x,y+4)}
 }
 function curve(g,ia,ib,yc,style){ // teacher's prize to student's prize, arrow at the student
   const p=rows[ia].p,q=rows[ib].p,xa=X(awT(first(p))),xb=X(awT(first(q))),ya=yc(ia),yb=yc(ib);
@@ -348,7 +349,7 @@ function drawLinks(g,yc){
 function drawPlot(){
   const g=gp,st=scroll.scrollTop;g.clearRect(0,0,W,H);g.textBaseline="alphabetic";
   const a=Math.max(0,Math.floor(st/rh)),b=Math.min(rows.length,Math.ceil((st+H)/rh)),p=S.sel;
-  const lens=p&&!p.org?[X(p.B),X(p.D)]:null;
+  const lens=p?[X(p.B),X(p.D)]:null;
   if(lens&&S.year==null){g.fillStyle=C.lens;g.fillRect(lens[0],0,lens[1]-lens[0],H)}
   g.fillStyle=C.rule2;for(const y of ticks())g.fillRect(X(y),0,1,H);
   g.fillStyle=C.hair;g.fillRect(X(TODAY),0,1,H);
@@ -427,12 +428,12 @@ const hideBox=()=>`<label class="chk"><input type="checkbox" id="hide" ${S.hide?
 function drawPanel(){
   const p=S.sel;let h="";
   if(p){
-    const life=p.org?`Founded ${fmt(p.b)}`:p.d?`${p.b.slice(0,4)}–${p.d.slice(0,4)}, lived to ${age(p).s}`:`Born ${p.b.slice(0,4)}, ${age(p).s} years old`;
+    const life=p.org?(p.d?`Active ${p.b.slice(0,4)}–${p.d.slice(0,4)}`:`Founded ${p.b.slice(0,4)}, still active`):p.d?`${p.b.slice(0,4)}–${p.d.slice(0,4)}, lived to ${age(p).s}`:`Born ${p.b.slice(0,4)}, ${age(p).s} years old`;
     h=`<button class="close" aria-label="Close">×</button><div class="who">${pic(p)}<div><h2>${esc(p.n)}</h2><p class="muted">${life}</p>${ext(wiki(p.w),"Wikipedia")}</div></div>`;
     for(const a of p.a){const sh=a.s==="1"?"":", "+({"1/2":"half","1/3":"a third","1/4":"a quarter"}[a.s])+" share";
       h+=`<div class="aw" style="--c:var(--${a.c})"><strong>${CATS[a.c].l}, ${a.y}</strong>${a.x?` (${a.x})`:""}<p>${esc(a.t[0].toUpperCase()+a.t.slice(1))}.</p><p class="muted">${p.org?"":`Aged ${awAge(p,a).s}`}${p.org?sh.replace(/^, ./,m=>m.slice(2).toUpperCase()):sh}</p><div class="links">${a.kw?ext(wiki(a.kw),"About "+esc(a.k)):""}${CATS[a.c].u?ext(`https://www.nobelprize.org/prizes/${CATS[a.c].u}/${a.y}/summary/`,"NobelPrize.org"):""}</div></div>`}
-    const d=[];if(!p.org)d.push(["Born",(flag(p.bc)+esc(fmt(p.b))+(p.bp||p.bc?", "+esc(p.bp||p.bc):""))+(p.bp&&p.bc&&!p.bp.endsWith(p.bc)&&!p.bc.startsWith("the ")?` (now ${esc(p.bc)})`:"")]);
-    if(p.d)d.push(["Died",esc(fmt(p.d))]);if(p.nat)d.push(["Nationality",esc(p.nat)]);
+    const d=[];if(p.org)d.push(["Founded",esc(fmt(p.b))]);else d.push(["Born",(flag(p.bc)+esc(fmt(p.b))+(p.bp||p.bc?", "+esc(p.bp||p.bc):""))+(p.bp&&p.bc&&!p.bp.endsWith(p.bc)&&!p.bc.startsWith("the ")?` (now ${esc(p.bc)})`:"")]);
+    if(p.d)d.push([p.org?"Ended":"Died",esc(fmt(p.d))]);if(p.now)d.push([p.d?"What happened":"Today",esc(p.now)]);if(p.nat)d.push(["Nationality",esc(p.nat)]);
     const w=[...new Map(p.a.filter(a=>a.at).map(a=>[a.at,a])).values()];if(w.length)d.push(["Worked at",w.map(a=>flag(a.ac)+esc(a.at)).join("<br>")]);
     if(d.length)h+=`<dl>${d.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join("")}</dl>`;
     h+=connections(p);
@@ -448,11 +449,13 @@ function drawPanel(){
   } else if(S.year!=null){
     const y=S.year,l=livingIn(y),held=l.filter(p=>heldBy(p,y)).sort((a,b)=>first(a).y-first(b).y||a.i-b.i),later=l.filter(p=>!heldBy(p,y)&&y-Math.floor(p.B)>=ADULT).sort((a,b)=>first(a).y-first(b).y||a.i-b.i);
     h=`<button class="close" aria-label="Close">×</button><h2>${y===Math.floor(TODAY)?"Living today":"Living at the end of "+y}</h2><p class="muted">Counted among ${shownText()}.</p>${hideBox()}<h3>${held.length} already held a prize</h3>${nameList(held)}<h3>${later.length} ${plural(later.length,"adult","adults")} would win one later</h3>${nameList(later)}`;
+    const orgs=activeIn(y);if(orgs.length)h+=`<h3>${orgs.length} prize-winning ${plural(orgs.length,"organization was","organizations were")} active, before or after winning</h3>${nameList(orgs)}`;
     if(SOLVAY[y])h=h.replace("<label class=\"chk\"",`<p>${solvays([y],"See who met at the ","Solvay Conference that year")}</p>$&`);
   } else {
     h=`<button class="close" aria-label="Close" ${innerWidth>1000?"hidden":""}>×</button><h2>Each line is a life</h2>
     <svg class="key" viewBox="0 0 306 118" role="img" aria-label="A thin line runs from birth to the prize, a thick bar runs from the prize to death, and an arrow end means the person is still living."><g fill="var(--hair)"><rect x="6" y="33" width="130" height="1.5"/><rect x="60" y="83" width="120" height="1.5"/></g><g fill="var(--phy)"><rect x="136" y="29" width="96" height="9"/><path d="M180 79H290L297 83.7L290 88.5H180Z"/></g><g fill="var(--phy)" stroke="var(--sheet)" stroke-width="2"><circle cx="136" cy="33.7" r="5"/><circle cx="180" cy="83.7" r="5"/></g><text x="6" y="20">Born</text><text x="136" y="20" text-anchor="middle">Prize</text><text x="232" y="20" text-anchor="end">Died</text><text x="60" y="70">Born</text><text x="180" y="70" text-anchor="middle">Prize</text><text x="297" y="70" text-anchor="end">Still living</text></svg>
     <p>Select a laureate to shade their lifetime. Everyone whose line shows full color inside the shading was alive at the same time.</p>
+    <p>Organizations run from their founding to today, or to the year they closed.</p>
     <p>Curved lines run from a teacher to a student, prize to prize. Dashed lines are family. Turn on “Teachers and students” to see them all.</p>
     <p>The gray area along the top counts the laureates living in each year. Click a year to see who they were.</p>
     <h3>Places to start</h3>
@@ -536,7 +539,7 @@ function move(e){
   if(e.currentTarget===strip){hover=-1;tip.hidden=true;strip.title=""}
   else{hover=rowAt(e);const r=rows[hover];if(!r)tip.hidden=true;
     else if(r.gap)showTip(e,`<b>${r.gap}</b>Not awarded${r.note?", "+r.note:""}`);
-    else{const p=r.p;showTip(e,`<b>${esc(p.n)}</b>${p.org?"Founded "+p.b.slice(0,4):p.b.slice(0,4)+(p.d?"–"+p.d.slice(0,4):", still living")}<br>${p.a.map(a=>CATS[a.c].n+" "+a.y+(a.k?", "+esc(a.k):"")).join("<br>")}`)}}
+    else{const p=r.p;showTip(e,`<b>${esc(p.n)}</b>${p.org?(p.d?"Active "+p.b.slice(0,4)+"–"+p.d.slice(0,4):"Founded "+p.b.slice(0,4)+", still active"):p.b.slice(0,4)+(p.d?"–"+p.d.slice(0,4):", still living")}<br>${p.a.map(a=>CATS[a.c].n+" "+a.y+(a.k?", "+esc(a.k):"")).join("<br>")}`)}}
   draw()}
 for(const cv of [strip,plot]){cv.onpointermove=move;cv.onpointerleave=()=>{hideTip();draw()};
   cv.onpointerdown=e=>{drag={x:e.clientX,a:S.x0,b:S.x1,on:false};try{cv.setPointerCapture(e.pointerId)}catch(_){}};

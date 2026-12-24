@@ -5,10 +5,19 @@
  },
  "friends-service-council": {
   "b": "1927",
-  "why": "The API gives 1647, when the Quakers began. The Council itself was founded in 1927."
+  "why": "The API gives 1647, when the Quakers began. The Council itself was founded in 1927. It was renamed, not closed.",
+  "d": ""
  },
  "national-dialogue-quartet": {
   "b": "2013",
   "why": "The API has no founding date."
+ },
+ "memorial": {
+  "d": "",
+  "why": "Closed by court order inside Russia in 2021 but still working from abroad, so the line stays open."
+ },
+ "league-of-red-cross-societies": {
+  "d": "",
+  "why": "Renamed, not closed."
  }
 }

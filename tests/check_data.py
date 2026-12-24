@@ -29,6 +29,8 @@ for p in people:
         if not a.get("t"):
             problems.append(f"{who}: no citation")
         if p.get("org"):
+            if a["y"] < year(p["b"]) or p.get("d", p["b"]) < p["b"][:4]:
+                problems.append(f"{who}: founding, prize and closing dates are out of order")
             continue
         if not 15 < a["y"] - year(p["b"]) < 100:
             problems.append(f"{who}: would be {a['y'] - year(p['b'])} at the {a['y']} prize")

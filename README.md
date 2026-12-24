@@ -15,14 +15,15 @@ Edit the files in `data/`. The page rebuilds and publishes itself when the chang
 | `solvay.json` | Laureates at the early Solvay Conferences on Physics |
 | `earlier_teachers.json` | Teachers of teachers who never won, used to trace how two people connect |
 | `gap_notes.json` | Reasons a prize was not awarded in a given year |
-| `overrides.json` | Corrections that win over the official data, each with a reason |
+| `overrides.json` | Corrections that win over the official data, each with a reason. An empty `d` keeps a line open |
 
 Fields in `people.json`:
 
 | Field | Meaning |
 |---|---|
 | `id`, `n`, `nid` | Short id, name, Nobel Foundation id |
-| `b`, `d` | Born and died, as `1879-03-14` or just `1879`. Leave `d` out while someone is living |
+| `b`, `d` | Born and died, as `1879-03-14` or just `1879`. Leave `d` out while someone is living. For an organization, founded and closed |
+| `now` | For an organization, a sentence on what became of it |
 | `w` | Title of their English Wikipedia article |
 | `bp`, `bc`, `nat` | Birthplace, birth country today, nationality |
 | `m` | Who they learned from: another laureate's `id`, or a plain name for anyone else |
@@ -44,7 +45,7 @@ python3 scripts/update.py --dry-run   # see what is new, change nothing
 
 ## Updates
 
-On the 15th of each month, GitHub looks for new Nobel laureates and recent deaths. If it finds any, it opens a pull request with a summary and a list of what to add by hand. Read it, then merge it to publish. You can also start a check yourself from the Actions tab.
+On the 15th of each month, GitHub looks for new Nobel laureates, recent deaths, and organizations that have closed. If it finds any, it opens a pull request with a summary and a list of what to add by hand. Read it, then merge it to publish. You can also start a check yourself from the Actions tab.
 
 These always need a person: topics, teachers, family ties, nationality, and Fields medalists (next awarded in 2030).
 

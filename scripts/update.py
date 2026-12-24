@@ -7,7 +7,8 @@
 What it does
   * adds new Nobel laureates, with citation, share, birthplace and workplace
   * fills in deaths and more exact birth dates
-  * checks everyone still listed as living, Fields medalists included, against Wikidata
+  * checks everyone still listed as living, Fields medalists included, against Wikidata,
+    and every organization still listed as active
 What it never does
   * remove anyone, erase a death date, or touch topics, teachers, family or nationality
   * overrule data/overrides.json
@@ -161,14 +162,16 @@ class Update:
         old = p.get(key, "")
         fixed = self.overrides.get(p["id"], {})
         if key in fixed:
-            if p.get(key) != fixed[key]:
+            if fixed[key]:
                 p[key] = fixed[key]
+            else:  # an empty date means "still living or active, whatever the sources say"
+                p.pop(key, None)
             return
         if not value or value == old or (old.startswith(value) and len(old) > len(value)):
             return  # nothing new, or we already know it more exactly
         p[key] = value
         if key == "d" and not old:
-            self.deaths.append(f"{p['n']} died {value} ({source})")
+            self.deaths.append(f"{p['n']} {'closed' if p.get('org') else 'died'} {value} ({source})")
         else:
             self.changed.append(f"{p['n']}: {'born' if key == 'b' else 'died'} {old or 'unknown'} is now {value} ({source})")
 
@@ -214,7 +217,7 @@ class Update:
                 self.todo.append(f"No flag yet for {c}. The page simply leaves it out.")
 
     def check_living(self, ask):
-        living = {p["w"]: p for p in self.people if not p.get("d") and not p.get("org") and p.get("w")}
+        living = {p["w"]: p for p in self.people if not p.get("d") and p.get("w")}
         titles, seen = sorted(living), 0
         for i in range(0, len(titles), 80):
             for title, died in ask(titles[i:i + 80]):
@@ -222,7 +225,7 @@ class Update:
                 if died:
                     self.set_date(living[title], "d", died, "Wikidata, please confirm")
         if seen < len(titles) * 0.8:
-            self.warnings.append(f"Wikidata recognised only {seen} of {len(titles)} living laureates, so some deaths could be missed.")
+            self.warnings.append(f"Wikidata recognised only {seen} of {len(titles)} living laureates, so some deaths or closures could be missed.")
 
     def finish(self):
         for p in self.people:
@@ -231,12 +234,12 @@ class Update:
 
 
 def wikidata_deaths(titles):
-    """[(title, death date or '')] for English Wikipedia article titles."""
+    """[(title, date of death or closure, or '')] for English Wikipedia article titles."""
     values = " ".join(json.dumps(t, ensure_ascii=False) + "@en" for t in titles)
     query = f"""SELECT ?t (MIN(?when) AS ?d) (MAX(?prec) AS ?p) WHERE {{
       VALUES ?t {{ {values} }}
       ?page schema:name ?t ; schema:isPartOf <https://en.wikipedia.org/> ; schema:about ?who .
-      OPTIONAL {{ ?who p:P570/psv:P570 [ wikibase:timeValue ?when ; wikibase:timePrecision ?prec ] }}
+      OPTIONAL {{ ?who (p:P570/psv:P570)|(p:P576/psv:P576) [ wikibase:timeValue ?when ; wikibase:timePrecision ?prec ] }}
     }} GROUP BY ?t"""
     reply = fetch(SPARQL, urllib.parse.urlencode({"query": query}).encode(), "application/sparql-results+json")
     time.sleep(1)
@@ -249,7 +252,7 @@ def wikidata_deaths(titles):
 
 def report(u, today):
     lines = [f"Checked on {today}.", ""]
-    for title, items in (("New laureates", u.added), ("Deaths", u.deaths), ("Other changes", u.changed)):
+    for title, items in (("New laureates", u.added), ("Deaths and closures", u.deaths), ("Other changes", u.changed)):
         if items:
             lines += [f"## {title}", ""] + [f"- {x}" for x in items] + [""]
     if u.todo:
