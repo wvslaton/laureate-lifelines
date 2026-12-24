@@ -27,7 +27,7 @@ Fields in `people.json`:
 | `w` | Title of their English Wikipedia article |
 | `bp`, `bc`, `nat` | Birthplace, birth country today, nationality |
 | `m` | Who they learned from: another laureate's `id`, or a plain name for anyone else |
-| `img` | Saved portrait on Wikimedia. Without one, the page asks Wikipedia |
+| `img` | Saved portrait or logo on Wikimedia. Without one, the page asks Wikipedia |
 | `org` | `1` for an organization |
 | `a` | Awards: `c` prize, `y` year, `s` share, `t` citation, `k` topic, `kw` the topic's Wikipedia title, `at` and `ac` workplace and its country, `x` if declined, `b` if `t` is a summary and not the official citation |
 

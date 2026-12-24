@@ -91,7 +91,7 @@ aside h3{font:600 14px/1.35 var(--sans);margin:20px 0 6px}
 aside p{margin:0 0 10px}
 .muted{color:var(--ink2)}
 .who{display:flex;gap:14px;padding-right:30px;align-items:flex-start}
-.who .pic{width:84px;height:104px;font-size:26px}
+.who .pic{width:84px;height:104px;font-size:26px} .who .pic.org{width:124px;height:80px}
 .close{position:absolute;right:12px;top:12px;width:34px;height:34px;border:0;background:none;font-size:22px;line-height:1;color:var(--ink2);border-radius:3px}
 .close:hover{background:var(--rule2)}
 .aw{border-left:4px solid var(--c);padding:1px 0 1px 12px;margin:16px 0}
@@ -406,7 +406,7 @@ function refresh(){build();layout();draw();save()}
 /* ---------- portraits: asked for in batches from Wikipedia as rows appear ---------- */
 const pics=new Map(),asked=new Set();let queue=[],qt=0;
 const initials=n=>{const w=n.replace(/^(Sir|The) /,"").split(/\s+/);return (w[0][0]+(w.length>1?w[w.length-1][0]:"")).toUpperCase()};
-const pic=p=>`<span class="pic" data-pic="${p.id}" aria-hidden="true">${esc(initials(p.n))}</span>`;
+const pic=p=>`<span class="pic${p.org?" org":""}" data-pic="${p.id}" aria-hidden="true">${esc(initials(p.n))}</span>`;
 function setPic(el,p){const u=pics.get(p.id);if(!u||el.querySelector("img"))return;const im=new Image();im.alt="";im.referrerPolicy="no-referrer";im.onload=()=>el.classList.add(p.org?"logo":"photo");im.onerror=()=>{im.remove();if(u===saved(p)){pics.delete(p.id);ask(p)}};im.src=u;el.append(im)}
 const saved=p=>p.img&&"https://upload.wikimedia.org/wikipedia/"+p.img;
 function wantPics(root){root.querySelectorAll("[data-pic]").forEach(el=>{const p=byId.get(el.dataset.pic);if(!pics.has(p.id)&&p.img&&!asked.has(p.id))pics.set(p.id,saved(p));if(pics.has(p.id))setPic(el,p);else ask(p)})}
@@ -475,7 +475,7 @@ const solvays=(ys,pre="",name="")=>pre+ys.map(y=>`<button class="lk" data-solvay
 const and=l=>l.length<2?l.join(""):l.slice(0,-1).join(", ")+" and "+l[l.length-1];
 function more(ps){const c=[...new Set(ps.filter(p=>!p.a.some(a=>S.cats.has(a.c))).map(p=>p.a[0].c))];return c.length?`<button class="more" data-more="${c}">Show ${and(c.map(k=>CATS[k].n.toLowerCase()))} on the chart too</button>`:""}
 function connections(p){
-  const T=teachers(p),O=(p.m||[]).filter(t=>!byId.has(t)),U=students(p),F=family(p),W=[...new Set(shared(p))].filter(q=>!q.org),V=Object.keys(SOLVAY).filter(y=>SOLVAY[y].p.includes(p.id)),d=[];
+  const T=teachers(p),O=(p.m||[]).filter(t=>!byId.has(t)),U=students(p),F=family(p),W=[...new Set(shared(p))],V=Object.keys(SOLVAY).filter(y=>SOLVAY[y].p.includes(p.id)),d=[];
   const li=a=>`<ul>${a.map(x=>`<li>${x}</li>`).join("")}</ul>`;
   if(F.length)d.push(["Family",li(F.map(([q,rel])=>`${lk(q)}, ${rel}`))]);
   if(T.length||O.length)d.push(["Learned from",li([...T.map(lk),...O.map(t=>{const x=CLASS.get(t).filter(q=>q!==p);return esc(t)+(x.length?`<span class="muted">, who also taught</span> ${and(x.slice(0,8).map(lk))}`:"")})])]);
