@@ -1,0 +1,14 @@
+{
+ "oliver-e-williamson": {
+  "d": "2020-05-21",
+  "why": "The Nobel API listed him as living in August 2026. He died 21 May 2020."
+ },
+ "friends-service-council": {
+  "b": "1927",
+  "why": "The API gives 1647, when the Quakers began. The Council itself was founded in 1927."
+ },
+ "national-dialogue-quartet": {
+  "b": "2013",
+  "why": "The API has no founding date."
+ }
+}

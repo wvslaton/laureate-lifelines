@@ -1,0 +1,563 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laureate Lifelines</title>
+<meta name="description" content="Lifelines of Nobel laureates and Fields medalists, showing whose lives overlapped.">
+<style>
+/*FONTS*/
+:root{
+  color-scheme:light;
+  --page:#e9eef0; --sheet:#ffffff; --ink:#15202a; --ink2:#566571; --rule:#d5dde1; --rule2:#e9eef0; --hair:#8796a1;
+  --lens:#eef4f6; --press:#15202a; --onpress:#ffffff; --focus:#0f5fc2; --link:#0f55ad; --area:#c3ced5;
+  --phy:#257de0; --che:#f47230; --med:#00b894; --lit:#f2a600; --pea:#ee7fac; --eco:#008a17; --fie:#6a4ce2;
+  --serif:"Libre Baskerville",Baskerville,Georgia,serif; --sans:"Libre Franklin","Franklin Gothic Medium",Arial,sans-serif;
+  --lw:52px;
+}
+@media (prefers-color-scheme:dark){:root{
+  color-scheme:dark;
+  --page:#0e161c; --sheet:#16212a; --ink:#e8eef1; --ink2:#a0afb9; --rule:#2c3b46; --rule2:#212e38; --hair:#728592;
+  --lens:#1d2b36; --press:#e8eef1; --onpress:#15202a; --focus:#7db7ff; --link:#8fc1ff; --area:#3a4c59;
+  --phy:#338ced; --che:#e76624; --med:#00a888; --lit:#d28e05; --pea:#e24d8b; --eco:#0aac23; --fie:#9887ef;
+}}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--page);color:var(--ink);font:400 14px/1.45 var(--sans);display:flex;flex-direction:column;height:100dvh;overflow:hidden}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--link);text-underline-offset:2px}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+[hidden]{display:none!important}
+
+header{padding:14px 18px 10px;display:grid;grid-template-columns:auto 1fr;gap:9px 32px;align-items:center}
+h1{font:400 23px/1.15 var(--serif);margin:0;letter-spacing:-.01em}
+.prizes{min-width:0;display:flex;flex-wrap:wrap;gap:4px 16px;border:0;margin:0;padding:0}
+.prizes label{display:inline-flex;align-items:center;gap:7px;cursor:pointer;padding:4px 0;color:var(--ink2);white-space:nowrap}
+.prizes input{appearance:none;width:22px;height:8px;margin:0;border-radius:4px;border:1.5px solid var(--c);background:transparent;cursor:pointer}
+.prizes input:checked{background:var(--c)}
+.prizes input:checked + span{color:var(--ink);font-weight:600}
+.prizes .n{font-size:12px;font-weight:400;color:var(--ink2);font-variant-numeric:tabular-nums}
+.search{width:214px;padding:5px 11px;border:1px solid var(--rule);background:var(--sheet);border-radius:3px}
+.search::placeholder{color:var(--ink2)}
+.tools{min-width:0;grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px 17px;align-items:center;color:var(--ink2)}
+.tools label{display:inline-flex;gap:7px;align-items:center}
+.tools select,.tools input[type=number]{border:1px solid var(--rule);background:var(--sheet);border-radius:3px;padding:4px 7px;color:var(--ink)}
+.tools input[type=number]{width:76px}
+.seg{display:inline-flex;border:1px solid var(--rule);background:var(--sheet);border-radius:3px;overflow:hidden}
+.seg button{border:0;background:none;padding:5px 11px;color:var(--ink2)}
+.seg button + button{border-left:1px solid var(--rule)}
+.seg button[aria-pressed=true]{background:var(--press);color:var(--onpress)}
+.seg button:focus-visible{outline-offset:-3px}
+.count{margin-left:auto;font-variant-numeric:tabular-nums}
+
+main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 348px;border-top:1px solid var(--rule)}
+.chart{min-width:0;min-height:0;display:flex;flex-direction:column;background:var(--sheet);position:relative}
+.top{display:flex;border-bottom:1px solid var(--rule);height:86px;flex:none}
+.top .lab{width:var(--lw);flex:none;padding:8px 6px 0 14px;font-size:12px;line-height:1.3;color:var(--ink2);overflow:hidden}
+.v-overview .top .lab{padding-left:8px;font-size:11px}
+.top .lab b{display:block;font:400 21px/1.1 var(--serif);color:var(--ink)}
+#strip{flex:1;min-width:0;display:block;cursor:crosshair;touch-action:pan-y}
+#scroll{flex:1;min-height:0;overflow-y:scroll;overflow-x:hidden;position:relative;outline-offset:-3px}
+#space{position:relative}
+#plot{position:sticky;top:0;margin-left:var(--lw);display:block;cursor:pointer;touch-action:pan-y}
+#labels{position:absolute;left:0;top:0;width:var(--lw)}
+.row{position:absolute;left:0;width:100%;display:flex;align-items:center;gap:8px;border:0;background:none;text-align:left;padding:0 6px 0 14px;overflow:hidden}
+.row .y{width:33px;flex:none;color:var(--ink2);font-size:12px;font-variant-numeric:tabular-nums}
+.row .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.row .tag{width:9px;height:9px;border-radius:50%;flex:none;margin-left:auto}
+.row.hot{background:var(--lens)} .row.sel{background:var(--press);color:var(--onpress)} .row.sel .y,.row.sel .sub{color:inherit}
+.row.dim{opacity:.42}
+.row:focus-visible{outline-offset:-2px}
+.gap{color:var(--ink2);font-style:italic}
+.dec{position:absolute;left:8px;font-size:12px;color:var(--ink2);font-variant-numeric:tabular-nums;transform:translateY(-1px)}
+.v-detailed .row{align-items:flex-start;padding-top:7px;gap:10px}
+.v-detailed .row .y{padding-top:1px}
+.v-detailed .row .tag{margin-top:5px}
+.v-detailed .body{min-width:0;flex:1;line-height:1.3}
+.v-detailed .body .nm{font-weight:600}
+.sub{font-size:12px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pic{width:38px;height:44px;flex:none;background:var(--rule2);border-radius:2px;overflow:hidden;display:grid;place-items:center;font:400 14px var(--serif);color:var(--ink2);position:relative}
+.pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 20%}
+.fl{display:inline-block;width:20px;height:15px;vertical-align:-3px;margin-right:6px;background-image:var(--flags);background-size:auto 15px;box-shadow:0 0 0 1px rgba(20,32,42,.14)}
+.empty{position:absolute;left:var(--lw);right:0;top:150px;text-align:center;color:var(--ink2);padding:0 20px}
+#tip{position:fixed;z-index:20;pointer-events:none;background:var(--press);color:var(--onpress);padding:7px 10px;border-radius:3px;font-size:13px;line-height:1.35;max-width:270px}
+#tip b{font-weight:600;display:block}
+
+aside{border-left:1px solid var(--rule);background:var(--sheet);overflow-y:auto;padding:18px 20px 26px;min-height:0;position:relative}
+aside h2{font:400 21px/1.25 var(--serif);margin:0 0 4px;text-wrap:balance}
+aside h3{font:600 14px/1.35 var(--sans);margin:20px 0 6px}
+aside p{margin:0 0 10px}
+.muted{color:var(--ink2)}
+.who{display:flex;gap:14px;padding-right:30px;align-items:flex-start}
+.who .pic{width:84px;height:104px;font-size:26px}
+.close{position:absolute;right:12px;top:12px;width:34px;height:34px;border:0;background:none;font-size:22px;line-height:1;color:var(--ink2);border-radius:3px}
+.close:hover{background:var(--rule2)}
+.aw{border-left:4px solid var(--c);padding:1px 0 1px 12px;margin:16px 0}
+.aw strong{font-weight:600} .aw p{margin:3px 0 5px}
+.links{display:flex;flex-wrap:wrap;gap:3px 14px}
+dl{display:grid;grid-template-columns:92px 1fr;gap:5px 8px;margin:14px 0}
+dt{color:var(--ink2)} dd{margin:0}
+.rel{display:grid;grid-template-columns:52px 1fr;gap:0 10px;width:100%;text-align:left;border:0;border-top:1px solid var(--rule);background:none;padding:9px 6px;align-items:baseline}
+.rel:last-of-type{border-bottom:1px solid var(--rule)}
+.rel b{font:400 21px/1 var(--serif);text-align:right;font-variant-numeric:tabular-nums}
+.rel:hover{background:var(--rule2)} .rel[aria-pressed=true]{background:var(--press);color:var(--onpress)}
+.names{columns:2;column-gap:14px;list-style:none;margin:8px 0 0;padding:0;font-size:13px}
+.names li{break-inside:avoid;padding:2px 0}
+.names button{border:0;background:none;padding:0;text-align:left;color:var(--link);text-decoration:underline;text-decoration-color:transparent;text-underline-offset:2px}
+.names button:hover{text-decoration-color:currentColor}
+.con{margin:0 0 9px} .con dt,.con dd{margin:0}
+dl.cx{grid-template-columns:92px 1fr;gap:7px 8px;margin:6px 0 0}
+.cx ul{list-style:none;margin:0;padding:0} .cx li{padding:0 0 3px}
+.lk{border:0;background:none;padding:0;text-align:left;color:var(--link);text-decoration:underline;text-decoration-color:transparent;text-underline-offset:2px}
+.lk:hover{text-decoration-color:currentColor}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:1px}
+.more{margin:8px 0 0;border:1px solid var(--rule);background:none;border-radius:3px;padding:5px 11px;color:var(--ink)}
+.more:hover{background:var(--rule2)}
+.path{list-style:none;margin:6px 0 8px;padding:0} .path li{padding:2px 0} .path .how{color:var(--ink2);padding-left:14px;font-size:13px}
+.chk{display:flex;gap:8px;align-items:center;margin:12px 0 0}
+.cmp{width:100%;padding:7px 10px;border:1px solid var(--rule);border-radius:3px;background:var(--sheet)}
+.out{margin-top:9px}
+.try{display:block;width:100%;text-align:left;border:0;border-top:1px solid var(--rule);background:none;padding:10px 4px;color:var(--link)}
+.try:last-of-type{border-bottom:1px solid var(--rule)} .try:hover{background:var(--rule2)}
+.foot{font-size:12px;color:var(--ink2);margin-top:22px}
+.key{width:100%;height:auto;margin:8px 0 4px;display:block}
+.key text{font:12px var(--sans);fill:var(--ink2)}
+#keybtn{display:none}
+
+@media (max-width:1000px){
+  main{grid-template-columns:minmax(0,1fr)}
+  aside{position:fixed;left:0;right:0;bottom:0;max-height:58dvh;border:0;border-top:1px solid var(--rule);box-shadow:0 -6px 24px rgba(20,32,42,.18);z-index:10;transform:translateY(102%);visibility:hidden}
+  aside.open{transform:none;visibility:visible}
+  #keybtn{display:inline-block;border:1px solid var(--rule);background:var(--sheet);border-radius:3px;padding:5px 11px}
+}
+@media (max-width:760px){
+  header{padding:10px 12px 8px;grid-template-columns:minmax(0,1fr);gap:7px}
+  h1{font-size:19px}
+  .prizes{flex-wrap:nowrap;overflow-x:auto;margin:0 -12px;padding:0 12px;scrollbar-width:none}
+  .prizes label{min-height:34px}
+  .search{width:172px;font-size:16px}
+  .tools{flex-wrap:nowrap;overflow-x:auto;margin:0 -12px;padding:2px 12px;gap:12px;scrollbar-width:none}
+  .tools > *{flex:none} .tools select,.tools input[type=number]{font-size:16px} .seg button{padding:7px 11px} .count{margin-left:0}
+  .top{height:70px}
+  .row{padding-left:8px;gap:5px;font-size:13px} .row .y{width:29px;font-size:11px}
+  .v-detailed .row .y{display:none}
+  .top .lab{padding-left:8px}
+}
+@media (prefers-reduced-motion:no-preference){aside{transition:transform .22s ease-out}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Laureate lifelines</h1>
+  <fieldset class="prizes" id="prizes" aria-label="Prizes shown"></fieldset>
+  <div class="tools">
+    <input class="search" id="q" type="search" placeholder="Name, topic, country" aria-label="Search laureates">
+    <span class="seg" id="views" role="group" aria-label="Row size">
+      <button data-v="overview">Overview</button><button data-v="compact">Names</button><button data-v="detailed">Details</button>
+    </span>
+    <label>Order by <select id="sort"><option value="award">prize year</option><option value="birth">birth year</option><option value="age">age reached</option><option value="name">name</option></select></label>
+    <label>Living in <input id="yr" type="number" min="1850" step="1" placeholder="1927" aria-label="Show who was living in this year"></label>
+    <label><input id="live" type="checkbox"> Still living</label>
+    <label><input id="links" type="checkbox"> Teachers and students</label>
+    <span class="seg" role="group" aria-label="Zoom the years"><button id="zo" aria-label="Zoom out">−</button><button id="zi" aria-label="Zoom in">+</button><button id="zf">All years</button></span>
+    <button id="keybtn">How to read this</button>
+    <span class="count" id="count" aria-live="polite"></span>
+  </div>
+</header>
+<main>
+  <section class="chart" id="chart" aria-label="Timeline of lives">
+    <div class="top"><div class="lab" id="lab"></div><canvas id="strip" role="img" aria-label="Number of laureates living in each year"></canvas></div>
+    <div id="scroll" tabindex="0" aria-label="Lifelines. Use the up and down arrow keys to move between laureates."><div id="space"><canvas id="plot"></canvas><div id="labels"></div></div></div>
+    <div class="empty" id="empty" hidden></div>
+  </section>
+  <aside id="panel" aria-label="Details"></aside>
+</main>
+<div id="tip" hidden></div>
+
+<script>
+/* Data: built from the files in data/. Edit those, not this page. */
+const DATA_AS_OF=/*AS_OF*/;
+const PEOPLE=[
+/*PEOPLE*/
+];
+/* Family ties: first person, second person, what the first is to the second, what the second is to the first */
+const FAMILY=/*FAMILY*/;
+/* Teachers of the teachers who never won, two generations up. Used to trace how two people are connected. */
+const EARLIER=/*EARLIER*/;
+/* Laureates who attended the early Solvay Conferences on Physics */
+const SOLVAY=/*SOLVAY*/;
+/* Years with no prize; any other missing year is found automatically. */
+const GAP_NOTES=/*GAPS*/;
+</script>
+<script>
+"use strict";
+const FLAGS=/*FLAGS*/;
+const CATS={
+ phy:{n:"Physics",l:"Nobel Prize in Physics",u:"physics"},
+ che:{n:"Chemistry",l:"Nobel Prize in Chemistry",u:"chemistry"},
+ med:{n:"Medicine",l:"Nobel Prize in Physiology or Medicine",u:"medicine"},
+ lit:{n:"Literature",l:"Nobel Prize in Literature",u:"literature"},
+ pea:{n:"Peace",l:"Nobel Peace Prize",u:"peace"},
+ eco:{n:"Economics",l:"Prize in Economic Sciences",u:"economic-sciences"},
+ fie:{n:"Fields Medal",l:"Fields Medal"}};
+const CK=Object.keys(CATS), $=id=>document.getElementById(id);
+const fold=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[’´`]/g,"'").toLowerCase();
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+/* Dates: "1879-03-14" or "1954" when only the year is known */
+function dec(s){const [y,m,d]=s.split("-").map(Number);return m?y+(m-1)/12+((d||15)-1)/365:y+.5}
+const now=new Date(), TODAY=now.getFullYear()+now.getMonth()/12+(now.getDate()-1)/365;
+const awT=a=>a.y+(a.c==="fie"?.6:.94);
+const ADULT=20, byId=new Map();
+PEOPLE.forEach((p,i)=>{p.i=i;p.B=dec(p.b);p.D=p.d?dec(p.d):TODAY;p.alive=!p.d&&!p.org;byId.set(p.id,p);
+  p.S=fold([p.n,p.nat,p.bp,p.bc,...p.a.flatMap(a=>[a.y,a.t,a.k,a.at,a.ac,CATS[a.c].n])].filter(Boolean).join(" "))});
+const fmt=s=>{const [y,m,d]=s.split("-").map(Number);return m&&d?`${d} ${["January","February","March","April","May","June","July","August","September","October","November","December"][m-1]} ${y}`:String(y)};
+function age(p,t){ // whole years at death or today; exact when full dates are known
+  const e=t||(p.d||[now.getFullYear(),now.getMonth()+1,now.getDate()].map((v,i)=>String(v).padStart(i?2:4,"0")).join("-"));
+  const b=p.b.split("-").map(Number),x=e.split("-").map(Number);let r=x[0]-b[0];
+  const exact=b[1]&&x[1]; if(exact&&(x[1]<b[1]||(x[1]===b[1]&&(x[2]||31)<(b[2]||1))))r--;
+  return {v:r,s:(exact?"":"about ")+r}}
+const awAge=(p,a)=>age(p,a.c==="fie"?`${a.y}-08-01`:`${a.y}-12-10`);
+
+/* ---------- connections ---------- */
+const TAUGHT=new Map(),CLASS=new Map(); // teacher id -> students; non-laureate teacher -> students
+const push=(m,k,v)=>{(m.get(k)||m.set(k,[]).get(k)).push(v)};
+PEOPLE.forEach(p=>(p.m||[]).forEach(t=>byId.has(t)?push(TAUGHT,t,p):push(CLASS,t,p)));
+const teachers=p=>(p.m||[]).filter(t=>byId.has(t)).map(t=>byId.get(t)), students=p=>TAUGHT.get(p.id)||[];
+const family=p=>FAMILY.flatMap(([a,b,x,y])=>a===p.id?[[byId.get(b),y]]:b===p.id?[[byId.get(a),x]]:[]);
+const shared=p=>p.a.flatMap(a=>PEOPLE.filter(q=>q!==p&&q.a.some(b=>b.c===a.c&&b.y===a.y&&a.c!=="fie")));
+const linked=p=>new Set([...teachers(p),...students(p),...family(p).map(f=>f[0])]);
+const NET=new Map(); // everyone's direct links, laureates and other teachers alike, strongest kind first
+function join(a,b,rank,ab,ba){for(const [x,y,t] of [[a,b,ab],[b,a,ba]])(NET.get(x)||NET.set(x,[]).get(x)).push([rank,y,t])}
+FAMILY.forEach(([a,b,x,y])=>join(a,b,0,`whose ${y} was`,`whose ${x} was`));
+PEOPLE.forEach(p=>(p.m||[]).forEach(t=>join(p.id,t,1,"learned from","taught")));
+Object.entries(EARLIER).forEach(([s,l])=>l.forEach(t=>join(s,t,1,"learned from","taught")));
+PEOPLE.forEach(p=>p.org||shared(p).forEach(q=>{if(p.i<q.i&&!q.org){const a=p.a.find(a=>q.a.some(b=>b.c===a.c&&b.y===a.y)),t=`shared the ${a.y} ${CATS[a.c].n.toLowerCase()} prize with`;join(p.id,q.id,2,t,t)}}));
+Object.entries(SOLVAY).forEach(([y,v])=>v.p.forEach((a,i)=>v.p.slice(i+1).forEach(b=>{const t=`was at the ${y} Solvay Conference with`;join(a,b,3,t,t)})));
+function chain(p,q){ // shortest route from one laureate to another
+  const from=new Map([[p.id,null]]);let edge=[p.id];
+  while(edge.length&&!from.has(q.id)){const next=[];
+    edge.flatMap(x=>(NET.get(x)||[]).map(([k,y,t])=>[k,x,y,t])).sort((a,b)=>a[0]-b[0]).forEach(([,x,y,t])=>{if(!from.has(y)){from.set(y,[x,t]);next.push(y)}});edge=next}
+  if(!from.has(q.id))return null;const o=[];for(let x=q.id;from.get(x);x=from.get(x)[0])o.unshift([from.get(x)[1],x]);return o}
+
+const S={links:false,solvay:null,cats:new Set(["phy"]),view:innerWidth<760?"compact":"overview",sort:"award",q:"",live:false,sel:null,year:null,rel:null,hide:false,x0:0,x1:0,fit:true,cmp:null};
+let rows=[],rh=24,hover=-1,hoverYear=null,W=0,H=0,LW=52,C={},counts=[];
+const strip=$("strip"),plot=$("plot"),scroll=$("scroll"),space=$("space"),labels=$("labels"),panel=$("panel"),tip=$("tip");
+
+/* ---------- which rows ---------- */
+const active=p=>p.a.filter(a=>S.cats.has(a.c));
+const first=p=>active(p)[0]||p.a[0];
+const pool=()=>PEOPLE.filter(p=>p.a.some(a=>S.cats.has(a.c)));
+function relation(p,kind){ // Set of people related to p, among the prizes shown
+  const o=new Set(), at=awT(first(p));
+  for(const q of pool()){ if(q===p||q.org)continue;
+    if(kind==="peers"){ if(active(q).some(a=>awT(a)<at-.5)&&q.B<=at&&q.D>=at)o.add(q) }
+    else if(kind==="adult"){ if(Math.min(p.D,q.D)>Math.max(p.B,q.B)+ADULT)o.add(q) }
+    else if(kind==="seen"){ if(active(q).some(a=>awT(a)>p.B+ADULT&&awT(a)<=p.D))o.add(q) } }
+  return o}
+const livingIn=y=>pool().filter(p=>!p.org&&p.B<y+1&&p.D>=Math.min(y+1,TODAY)); // at the end of year y, or today
+const heldBy=(p,y)=>active(p).some(a=>a.y<=y);
+let match=null;
+function build(){
+  const words=fold(S.q).split(/\s+/).filter(Boolean);
+  match=S.sel&&!S.sel.org&&S.rel?relation(S.sel,S.rel):S.year!=null?new Set(livingIn(S.year)):S.solvay?new Set(SOLVAY[S.solvay].p.map(k=>byId.get(k))):null;
+  let r=pool().filter(p=>(!S.live||p.alive)&&words.every(w=>p.S.includes(w))&&(!S.hide||!match||match.has(p)||p===S.sel));
+  const key={award:p=>first(p).y*10+CK.indexOf(first(p).c),birth:p=>p.B,age:p=>-(p.D-p.B)}[S.sort];
+  if(S.sort==="name")r.sort((a,b)=>sur(a).localeCompare(sur(b)));
+  else r.sort((a,b)=>key(a)-key(b)||a.i-b.i);
+  rows=r.map(p=>({p}));
+  if(S.cats.size===1&&S.sort==="award"&&!words.length&&!S.live&&!(S.hide&&match)&&!S.cats.has("fie")){
+    const c=[...S.cats][0],ys=new Set(r.flatMap(p=>active(p).map(a=>a.y))),lo=Math.min(...ys),hi=Math.max(...ys);
+    for(let y=lo;y<=hi;y++)if(!ys.has(y))rows.push({gap:y,note:(GAP_NOTES[c]||{})[y]||""});
+    rows.sort((a,b)=>(a.gap||first(a.p).y)-(b.gap||first(b.p).y));
+  }
+  // laureates living in each year
+  counts=[];const pl=pool().filter(p=>!p.org);
+  for(let y=1900;y<=Math.floor(TODAY);y++)counts.push([y,pl.reduce((n,p)=>n+(active(p).some(a=>a.y<=y)&&p.D>=Math.min(y+1,TODAY)?1:0),0)]);
+  $("count").textContent=`${r.length.toLocaleString("en")} ${r.length===1?"laureate":"laureates"}`;
+  $("empty").hidden=!!r.length;
+  if(!r.length)$("empty").textContent=S.cats.size?"No laureate matches. Try fewer words, or turn on another prize.":"Turn on a prize above to see its laureates.";
+}
+const sur=p=>{const w=fold(p.n).replace(/,? (jr\.?|sr\.?|i+)$/,"").split(" ");const k=w.findIndex((x,i)=>i&&/^(van|von|de|der|'t|da|la|le)$/.test(x));return (p.org?w:k>0?w.slice(k):w.slice(-1)).join(" ")};
+function fitDomain(){const v=rows.filter(r=>r.p);const lo=v.length?Math.min(...v.map(r=>r.p.B)):1840;S.x0=Math.floor((lo-3)/10)*10;S.x1=TODAY+ (TODAY-S.x0)*(W<500?.1:.045)}
+
+/* ---------- geometry and drawing ---------- */
+const X=t=>(t-S.x0)/(S.x1-S.x0)*W, T=x=>S.x0+x/W*(S.x1-S.x0);
+function colors(){const s=getComputedStyle(document.documentElement);for(const k of ["sheet","ink","ink2","rule","rule2","hair","lens","area","press",...CK])C[k]=s.getPropertyValue("--"+k).trim()}
+function size(cv,w,h){const r=devicePixelRatio||1;cv.style.width=w+"px";cv.style.height=h+"px";cv.width=Math.round(w*r);cv.height=Math.round(h*r);const g=cv.getContext("2d");g.setTransform(r,0,0,r,0,0);return g}
+let gs,gp,SH=86;
+function layout(){
+  const narrow=innerWidth<760;
+  LW=S.view==="overview"?52:S.view==="compact"?(narrow?142:250):(narrow?196:390);
+  document.documentElement.style.setProperty("--lw",LW+"px");
+  $("chart").className="chart v-"+S.view;
+  W=scroll.clientWidth-LW;H=scroll.clientHeight;SH=strip.parentNode.clientHeight-1;
+  rh=S.view==="compact"?24:S.view==="detailed"?60:Math.max(3,Math.min(24,(H-10)/Math.max(1,rows.length)));
+  gs=size(strip,W,SH);gp=size(plot,W,H);
+  strip.style.flex="none";
+  space.style.height=Math.max(H,rows.length*rh+(S.view==="overview"?8:60))+"px";
+  if(S.fit)fitDomain();
+}
+function ticks(){const span=S.x1-S.x0,px=W/span,st=[1,2,5,10,20,50].find(s=>s*px>=46)||50,o=[];for(let y=Math.ceil(S.x0/st)*st;y<=TODAY;y+=st)o.push(y);return o}
+function drawStrip(){
+  const g=gs;g.clearRect(0,0,W,SH);
+  const mx=Math.max(1,...counts.map(c=>c[1])),base=SH-22,top=8,yy=n=>base-(n/mx)*(base-top);
+  g.fillStyle=C.area;g.beginPath();g.moveTo(X(1901),base);let last=0;
+  for(const [y,n] of counts){if(y<1901)continue;const e=Math.min(y+1,TODAY);g.lineTo(X(y),yy(n));g.lineTo(X(e),yy(n));last=X(e)}
+  g.lineTo(last,base);g.closePath();g.fill();
+  g.font='12px "Libre Franklin",sans-serif';g.fillStyle=C.ink2;g.textBaseline="alphabetic";
+  for(const y of ticks()){const x=X(y);g.fillStyle=C.rule;g.fillRect(x,base,1,5);g.fillStyle=C.ink2;const w=g.measureText(y).width;if(x-w/2>=0&&x+w/2<=W)g.fillText(y,x-w/2,SH-5)}
+  const y=hoverYear!=null?hoverYear:S.year;
+  if(y!=null&&y>=S.x0){const x=X(y+.5);g.fillStyle=C.ink;g.fillRect(x-.5,0,1,base);
+    const c=counts.find(c=>c[0]===y),n=c&&y>=1901?c[1]:0,s=`${y}: ${n} living`;g.font='600 13px "Libre Franklin",sans-serif';const w=g.measureText(s).width,lx=x+w+14>W?x-w-8:x+7;
+    g.fillStyle=C.sheet;g.globalAlpha=.86;g.fillRect(lx-3,2,w+6,18);g.globalAlpha=1;g.fillStyle=C.ink;g.fillText(s,lx,16)}
+  const c=counts[counts.length-1];
+  $("lab").innerHTML=S.view==="overview"?`<b>${c[1]}</b>living today`:`<b>${c[1]}</b>of these laureates are living today`;
+}
+const FAME=new Set("marie-curie albert-einstein niels-bohr max-planck werner-heisenberg erwin-schrodinger paul-a-m-dirac enrico-fermi richard-p-feynman wilhelm-conrad-rontgen j-j-thomson lawrence-bragg sir-chandrasekhara-venkata-raman maria-goeppert-mayer john-bardeen chen-ning-yang hans-bethe murray-gell-mann abdus-salam subrahmanyan-chandrasekhar peter-higgs roger-penrose donna-strickland andrea-ghez kip-s-thorne francis-halzen steven-weinberg isidor-isaac-rabi hideki-yukawa wolfgang-pauli lev-landau max-born ernest-rutherford-lord-rutherford linus-pauling dorothy-crowfoot-hodgkin fritz-haber glenn-t-seaborg jennifer-a-doudna sir-alexander-fleming francis-crick james-watson barbara-mcclintock ivan-pavlov robert-koch katalin-kariko t-s-eliot ernest-hemingway toni-morrison gabriel-garcia-marquez rabindranath-tagore bob-dylan samuel-beckett martin-luther-king-jr nelson-mandela theodore-roosevelt mother-teresa malala-yousafzai jean-pierre-serre alexander-grothendieck terence-tao maryam-mirzakhani lars-ahlfors milton-friedman paul-a-samuelson john-f-nash-jr esther-duflo georges-charpak geoffrey-hinton louis-de-broglie robert-a-millikan guglielmo-marconi antony-hewish steven-chu frank-wilczek".split(" "));
+function bar(g,p,y,h,faded){ // one life: thin before the prize, thick after it
+  const a=first(p),col=C[a.c],xb=X(p.B),xd=X(p.D),xa=X(awT(a)),big=S.view!=="overview";
+  const thin=big?1.5:Math.min(1.5,Math.max(1,h*.3)),thick=big?(S.view==="detailed"?10:9):Math.max(1.6,Math.min(12,h*.72));
+  g.fillStyle=C.hair;const e=Math.min(xa,p.org?xa:Math.max(xd,xb));g.fillRect(xb,y-thin/2,Math.max(1,e-xb),thin);
+  if(!p.org&&xd>xa){g.fillStyle=col;
+    if(p.alive){const tipw=big?7:Math.min(5,thick);g.beginPath();g.moveTo(xa,y-thick/2);g.lineTo(xd,y-thick/2);g.lineTo(xd+tipw,y);g.lineTo(xd,y+thick/2);g.lineTo(xa,y+thick/2);g.closePath();g.fill()}
+    else g.fillRect(xa,y-thick/2,Math.max(1.5,xd-xa),thick)}
+  if(big||h>9||p.org)for(const w of p.a){const on=S.cats.has(w.c),x=X(awT(w)),r=big?5:Math.min(4,h*.36);g.beginPath();g.arc(x,y,r,0,7);g.fillStyle=on?C[w.c]:C.sheet;g.fill();g.lineWidth=on?2:1.5;g.strokeStyle=on?C.sheet:C[w.c];g.stroke()}
+  if(big&&!faded&&!p.org){g.fillStyle=C.ink2;g.font='12px "Libre Franklin",sans-serif';const s=String(age(p).v),x=xd+(p.alive?11:6);if(x+16<W)g.fillText(s,x,y+4)}
+}
+function curve(g,ia,ib,yc,style){ // teacher's prize to student's prize, arrow at the student
+  const p=rows[ia].p,q=rows[ib].p,xa=X(awT(first(p))),xb=X(awT(first(q))),ya=yc(ia),yb=yc(ib);
+  const d=Math.sign(xb-xa)||1,stop=xb-d*(S.view==="overview"?3:8);
+  g.beginPath();g.moveTo(xa,ya);
+  if(Math.abs(xb-xa)<14){const bow=26+Math.min(40,Math.abs(yb-ya)*.12);g.bezierCurveTo(xa-bow,ya,xb-bow,yb,xb-(S.view==="overview"?3:8),yb)}else g.quadraticCurveTo(xa,yb,stop,yb);
+  g.setLineDash(style==="family"?[5,4]:[]);g.stroke();g.setLineDash([]);
+  if(style==="taught"){const e=Math.abs(xb-xa)<14?1:d,x=Math.abs(xb-xa)<14?xb-(S.view==="overview"?3:8):stop;g.beginPath();g.moveTo(x+e*2,yb);g.lineTo(x-e*5,yb-3.6);g.lineTo(x-e*5,yb+3.6);g.closePath();g.fill()}}
+function drawLinks(g,yc){
+  const all=S.links||S.solvay&&S.hide;if(!all&&!S.sel)return;const at=new Map();rows.forEach((r,i)=>r.p&&at.set(r.p,i));
+  const vis=(a,b)=>Math.max(yc(a),yc(b))>-20&&Math.min(yc(a),yc(b))<H+20;
+  const hot=S.sel||(hover>=0&&rows[hover]&&rows[hover].p)||null;
+  g.strokeStyle=g.fillStyle=C.ink;
+  if(all){const few=rows.length<40;g.lineWidth=few?1.5:1;g.globalAlpha=hot&&linked(hot).size?.13:few?.85:.42;for(const [q,ib] of at)for(const p of teachers(q)){const ia=at.get(p);if(ia!=null&&vis(ia,ib))curve(g,ia,ib,yc,"taught")}}
+  const i=hot&&at.get(hot);
+  if(i!=null){g.globalAlpha=.95;g.lineWidth=1.6;
+    for(const p of teachers(hot))if(at.has(p))curve(g,at.get(p),i,yc,"taught");
+    for(const q of students(hot))if(at.has(q))curve(g,i,at.get(q),yc,"taught");
+    const done=new Set([...teachers(hot),...students(hot)]);for(const [q] of family(hot))if(at.has(q)&&!done.has(q))curve(g,i,at.get(q),yc,"family")}
+  g.globalAlpha=1}
+function drawPlot(){
+  const g=gp,st=scroll.scrollTop;g.clearRect(0,0,W,H);g.textBaseline="alphabetic";
+  const a=Math.max(0,Math.floor(st/rh)),b=Math.min(rows.length,Math.ceil((st+H)/rh)),p=S.sel;
+  const lens=p&&!p.org?[X(p.B),X(p.D)]:null;
+  if(lens&&S.year==null){g.fillStyle=C.lens;g.fillRect(lens[0],0,lens[1]-lens[0],H)}
+  g.fillStyle=C.rule2;for(const y of ticks())g.fillRect(X(y),0,1,H);
+  g.fillStyle=C.hair;g.fillRect(X(TODAY),0,1,H);
+  const off=S.view==="detailed"?0:0,yc=i=>i*rh-st+rh/2+(S.view==="overview"?4:0)+off;
+  for(let i=a;i<b;i++){const r=rows[i],y=yc(i);
+    if(S.view!=="overview"&&i%1===0&&rh>20){g.fillStyle=C.rule2;g.fillRect(0,i*rh-st+rh-1,W,1)}
+    if(i===hover&&r.p&&rh>12){g.globalAlpha=.6;g.fillStyle=C.lens;g.fillRect(0,i*rh-st,W,rh-1);g.globalAlpha=1}
+    if(r.gap){g.strokeStyle=C.hair;g.lineWidth=1;g.setLineDash([2,5]);g.beginPath();g.moveTo(0,y);g.lineTo(X(TODAY),y);g.stroke();g.setLineDash([]);continue}
+    const q=r.p,h=rh;
+    if(q===p||(!p&&!match)){bar(g,q,y,h,false);continue}
+    const hit=match?match.has(q):lens?q.B<p.D&&q.D>p.B:true;
+    g.globalAlpha=hit?(lens&&S.year==null?.3:1):.14;bar(g,q,y,h,!hit||(!!lens&&S.year==null));g.globalAlpha=1;
+    if(hit&&lens&&S.year==null){g.save();g.beginPath();g.rect(lens[0],y-h/2,lens[1]-lens[0],h);g.clip();bar(g,q,y,h,true);g.restore()}
+  }
+  if(p){const i=rows.findIndex(r=>r.p===p);if(i>=a&&i<b&&S.view==="overview"&&rh<9){const y=yc(i);g.fillStyle=C.sheet;g.fillRect(X(p.B)-2,y-6,X(p.D)-X(p.B)+4,12);g.save();bar(g,p,y,10,false);g.restore()}}
+  const hy=hoverYear!=null?hoverYear:S.year;if(hy!=null){g.fillStyle=C.ink;g.globalAlpha=hoverYear!=null?.45:.9;g.fillRect(X(hy+.5)-.5,0,1,H);g.globalAlpha=1}
+  drawLinks(g,yc);
+  if(S.view==="overview")nameLabels(g,a,b,yc);
+}
+function nameLabels(g,a,b,yc){ // a readable scatter of names beside their lines
+  const slot=18,put=(i,strong,right)=>{const p=rows[i].p;g.font=(strong?"600 13px":"12px")+' "Libre Franklin",sans-serif';const s=p.n,w=g.measureText(s).width,y=yc(i)+4;
+    let x=X(p.B)-w-7;if(right&&X(p.D)+12+w>W-4)return false;if(x<4||right){x=X(p.D)+(p.alive?12:7);if(x+w>W-4){if(!strong)return false;x=W-w-6}}
+    if(strong){g.fillStyle=C.sheet;g.globalAlpha=.9;g.fillRect(x-3,y-13,w+6,18);g.globalAlpha=1}
+    if(!strong){g.lineJoin='round';g.lineWidth=5;g.strokeStyle=C.sheet;g.strokeText(s,x,y)}g.fillStyle=strong?C.ink:C.ink2;g.fillText(s,x,y);return true};
+  const used=[],usedR=[],free=(i,gap)=>used.every(y=>Math.abs(y-yc(i))>=gap),lab=(i,strong)=>{if(put(i,strong))used.push(yc(i))};
+  const ink=[],si=S.sel?rows.findIndex(r=>r.p===S.sel):-1,hot=S.sel||(S.links&&hover>=0&&rows[hover]&&rows[hover].p);
+  if(si>=0){used.push(yc(si));ink.push(si)}if(hover>=0&&hover!==si&&rows[hover]&&rows[hover].p&&free(hover,1)){used.push(yc(hover));ink.push(hover)}
+  const kin=hot?linked(hot):new Set();
+  if(kin.size)for(let i=a;i<b;i++)if(rows[i].p&&kin.has(rows[i].p)&&!ink.includes(i)){if(free(i,13))lab(i,false);else if(usedR.every(y=>Math.abs(y-yc(i))>=13)&&put(i,false,true))usedR.push(yc(i))}
+  if(!(S.sel&&kin.size)){const per=Math.max(1,Math.ceil(slot/rh)),ok=i=>rows[i]&&rows[i].p&&(!match||match.has(rows[i].p))&&free(i,slot-3);
+    for(let s=Math.floor(a/per)*per;s<b;s+=per){let best=-1;for(let i=s;i<Math.min(s+per,rows.length);i++)if(ok(i)&&(best<0||(FAME.has(rows[i].p.id)&&!FAME.has(rows[best].p.id))))best=i;if(best>=0)lab(best,false)}}
+  ink.reverse().forEach(i=>put(i,true));
+}
+const flag=c=>FLAGS.at[c]!=null?`<span class="fl" role="img" aria-label="${esc(c)}" title="${esc(c)}" style="background-position:${-FLAGS.at[c]*20}px 0"></span>`:"";
+function drawLabels(){
+  const st=scroll.scrollTop,a=Math.max(0,Math.floor(st/rh)-3),b=Math.min(rows.length,Math.ceil((st+H)/rh)+3);let h="";
+  if(S.view==="overview"){
+    if(S.sort==="award"){let last=null,ly=-99;for(let i=0;i<rows.length;i++){const y=rows[i].gap||first(rows[i].p).y,d=Math.floor(y/10);if(d!==last){const t=i*rh;if(t-ly>17){h+=`<span class="dec" style="top:${t}px">${i?d*10:y}</span>`;ly=t}last=d}}}
+  } else for(let i=a;i<b;i++){const r=rows[i],top=`top:${i*rh}px;height:${rh}px`;
+    if(r.gap){h+=`<div class="row gap" style="${top}"><span class="y">${r.gap}</span><span class="nm">Not awarded${r.note?", "+r.note:""}</span></div>`;continue}
+    const p=r.p,w=first(p),prev=rows[i-1],yv=S.sort==="birth"?Math.floor(p.B):w.y,same=prev&&prev.p&&i>a&&(S.sort==="birth"?Math.floor(prev.p.B):first(prev.p).y)===yv;
+    const cls="row"+(p===S.sel?" sel":"")+(match&&!match.has(p)&&p!==S.sel?" dim":"")+(i===hover?" hot":"");
+    const tag=S.cats.size>1?`<span class="tag" title="${CATS[w.c].n}" style="background:var(--${w.c})"></span>`:"";
+    const y=`<span class="y">${same&&S.view==="compact"?"":yv}</span>`;
+    if(S.view==="compact")h+=`<button class="${cls}" style="${top}" data-id="${p.id}" tabindex="-1">${y}<span class="nm">${esc(p.n)}</span>${tag}</button>`;
+    else h+=`<button class="${cls}" style="${top}" data-id="${p.id}" tabindex="-1">${pic(p)}${y}<span class="body"><span class="nm" style="display:block">${esc(p.n)}</span><span class="sub" style="display:block">${flag(p.bc)}${esc(w.k||w.t)}</span></span>${tag}</button>`;
+  }
+  labels.innerHTML=h;wantPics(labels);
+}
+let raf=0;function draw(){if(!raf)raf=requestAnimationFrame(()=>{raf=0;drawStrip();drawPlot();drawLabels()})}
+function refresh(){build();layout();draw();save()}
+
+/* ---------- portraits: asked for in batches from Wikipedia as rows appear ---------- */
+const pics=new Map(),asked=new Set();let queue=[],qt=0;
+const initials=n=>{const w=n.replace(/^(Sir|The) /,"").split(/\s+/);return (w[0][0]+(w.length>1?w[w.length-1][0]:"")).toUpperCase()};
+const pic=p=>`<span class="pic" data-pic="${p.id}" aria-hidden="true">${esc(initials(p.n))}</span>`;
+function setPic(el,p){const u=pics.get(p.id);if(!u||el.querySelector("img"))return;const im=new Image();im.alt="";im.referrerPolicy="no-referrer";im.onerror=()=>{im.remove();if(u===saved(p)){pics.delete(p.id);ask(p)}};im.src=u;el.append(im)}
+const saved=p=>p.img&&"https://upload.wikimedia.org/wikipedia/"+p.img;
+function wantPics(root){root.querySelectorAll("[data-pic]").forEach(el=>{const p=byId.get(el.dataset.pic);if(!pics.has(p.id)&&p.img&&!asked.has(p.id))pics.set(p.id,saved(p));if(pics.has(p.id))setPic(el,p);else ask(p)})}
+function ask(p){if(asked.has(p.id)||!p.w)return;asked.add(p.id);queue.push(p);clearTimeout(qt);qt=setTimeout(fetchPics,120)}
+async function fetchPics(){const b=queue.splice(0,50);if(!b.length)return;
+  try{const r=await fetch("https://en.wikipedia.org/w/api.php?"+new URLSearchParams({action:"query",format:"json",formatversion:"2",origin:"*",prop:"pageimages",piprop:"thumbnail",pithumbsize:"250",pilimit:"50",redirects:"1",titles:b.map(p=>p.w).join("|")}));
+    const q=(await r.json()).query,go={};for(const m of [...(q.normalized||[]),...(q.redirects||[])])go[m.from]=m.to;
+    const by=Object.fromEntries((q.pages||[]).filter(x=>x.thumbnail).map(x=>[x.title,x.thumbnail.source]));
+    for(const p of b){let t=p.w;for(let k=0;k<4&&go[t];k++)t=go[t];if(by[t]){pics.set(p.id,by[t]);document.querySelectorAll(`[data-pic="${p.id}"]`).forEach(el=>setPic(el,p))}}
+  }catch(e){/* offline: initials stay */}
+  if(queue.length)fetchPics()}
+
+/* ---------- side panel ---------- */
+const wiki=t=>"https://en.wikipedia.org/wiki/"+encodeURIComponent(t.replace(/ /g,"_"));
+const ext=(u,t)=>`<a href="${u}" target="_blank" rel="noopener">${t}</a>`;
+const plural=(n,a,b)=>n===1?a:b;
+const nameList=ps=>`<ul class="names">${ps.map(p=>`<li><button data-go="${p.id}">${esc(p.n)}</button></li>`).join("")}</ul>`;
+const shownText=()=>S.cats.size===1?(S.cats.has("fie")?"Fields medalists":CATS[[...S.cats][0]].n.toLowerCase()+" laureates"):"the prizes shown";
+const hideBox=()=>`<label class="chk"><input type="checkbox" id="hide" ${S.hide?"checked":""}> Hide everyone else</label>`;
+function drawPanel(){
+  const p=S.sel;let h="";
+  if(p){
+    const life=p.org?`Founded ${fmt(p.b)}`:p.d?`${p.b.slice(0,4)}–${p.d.slice(0,4)}, lived to ${age(p).s}`:`Born ${p.b.slice(0,4)}, ${age(p).s} years old`;
+    h=`<button class="close" aria-label="Close">×</button><div class="who">${pic(p)}<div><h2>${esc(p.n)}</h2><p class="muted">${life}</p>${ext(wiki(p.w),"Wikipedia")}</div></div>`;
+    for(const a of p.a){const sh=a.s==="1"?"":", "+({"1/2":"half","1/3":"a third","1/4":"a quarter"}[a.s])+" share";
+      h+=`<div class="aw" style="--c:var(--${a.c})"><strong>${CATS[a.c].l}, ${a.y}</strong>${a.x?` (${a.x})`:""}<p>${esc(a.t[0].toUpperCase()+a.t.slice(1))}.</p><p class="muted">${p.org?"":`Aged ${awAge(p,a).s}`}${p.org?sh.replace(/^, ./,m=>m.slice(2).toUpperCase()):sh}</p><div class="links">${a.kw?ext(wiki(a.kw),"About "+esc(a.k)):""}${CATS[a.c].u?ext(`https://www.nobelprize.org/prizes/${CATS[a.c].u}/${a.y}/summary/`,"NobelPrize.org"):""}</div></div>`}
+    const d=[];if(!p.org)d.push(["Born",(flag(p.bc)+esc(fmt(p.b))+(p.bp||p.bc?", "+esc(p.bp||p.bc):""))+(p.bp&&p.bc&&!p.bp.endsWith(p.bc)&&!p.bc.startsWith("the ")?` (now ${esc(p.bc)})`:"")]);
+    if(p.d)d.push(["Died",esc(fmt(p.d))]);if(p.nat)d.push(["Nationality",esc(p.nat)]);
+    const w=[...new Map(p.a.filter(a=>a.at).map(a=>[a.at,a])).values()];if(w.length)d.push(["Worked at",w.map(a=>flag(a.ac)+esc(a.at)).join("<br>")]);
+    if(d.length)h+=`<dl>${d.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join("")}</dl>`;
+    h+=connections(p);
+    if(!p.org){const f=first(p),R={peers:relation(p,"peers"),adult:relation(p,"adult"),seen:relation(p,"seen")};
+      h+=`<h3>Who could have known whose work</h3>`;
+      for(const [k,t] of [["peers",`earlier laureates were still living when this ${f.y} prize was awarded`],["seen","laureates won during this person’s adult life"],["adult","laureates were adults at the same time as this person"]])h+=`<button class="rel" data-rel="${k}" aria-pressed="${S.rel===k}"><b>${R[k].size}</b><span>${t}</span></button>`;
+      h+=`<p class="muted" style="margin:8px 0 0;font-size:12px">Counted among ${shownText()}. Adult means ${ADULT} or older.</p>`;
+      if(S.rel){const l=[...R[S.rel]].sort((a,b)=>first(a).y-first(b).y);h+=hideBox()+nameList(l)}
+      h+=`<h3><label for="cmp">How is this person connected to…</label></h3><input class="cmp" id="cmp" list="all" placeholder="Another laureate’s name" value="${S.cmp?esc(S.cmp.n):""}"><datalist id="all">${PEOPLE.filter(q=>q!==p&&!q.org).map(q=>`<option value="${esc(q.n)}">`).join("")}</datalist><div class="out" id="out" aria-live="polite">${S.cmp?compare(p,S.cmp):""}</div>`}
+  } else if(S.solvay){
+    const y=S.solvay,v=SOLVAY[y],l=v.p.map(k=>byId.get(k)).sort((a,b)=>a.a[0].y-b.a[0].y||a.i-b.i),had=l.filter(p=>p.a.some(a=>a.y<y)),not=l.filter(p=>!had.includes(p));
+    h=`<button class="close" aria-label="Close">×</button><h2>Solvay Conference, ${y}</h2><p class="muted">${v.t}. ${l.length} people there won a Nobel Prize, before or after. Curved lines show who taught whom.</p>${more(l)}${hideBox()}<h3>${had.length} already held a prize</h3>${who(had)}<h3>${not.length} would win one later</h3>${who(not)}<h3>Other years</h3><p>${solvays(Object.keys(SOLVAY).filter(k=>+k!==y))}</p>`;
+  } else if(S.year!=null){
+    const y=S.year,l=livingIn(y),held=l.filter(p=>heldBy(p,y)).sort((a,b)=>first(a).y-first(b).y||a.i-b.i),later=l.filter(p=>!heldBy(p,y)&&y-Math.floor(p.B)>=ADULT).sort((a,b)=>first(a).y-first(b).y||a.i-b.i);
+    h=`<button class="close" aria-label="Close">×</button><h2>${y===Math.floor(TODAY)?"Living today":"Living at the end of "+y}</h2><p class="muted">Counted among ${shownText()}.</p>${hideBox()}<h3>${held.length} already held a prize</h3>${nameList(held)}<h3>${later.length} ${plural(later.length,"adult","adults")} would win one later</h3>${nameList(later)}`;
+    if(SOLVAY[y])h=h.replace("<label class=\"chk\"",`<p>${solvays([y],"See who met at the ","Solvay Conference that year")}</p>$&`);
+  } else {
+    h=`<button class="close" aria-label="Close" ${innerWidth>1000?"hidden":""}>×</button><h2>Each line is a life</h2>
+    <svg class="key" viewBox="0 0 306 118" role="img" aria-label="A thin line runs from birth to the prize, a thick bar runs from the prize to death, and an arrow end means the person is still living."><g fill="var(--hair)"><rect x="6" y="33" width="130" height="1.5"/><rect x="60" y="83" width="120" height="1.5"/></g><g fill="var(--phy)"><rect x="136" y="29" width="96" height="9"/><path d="M180 79H290L297 83.7L290 88.5H180Z"/></g><g fill="var(--phy)" stroke="var(--sheet)" stroke-width="2"><circle cx="136" cy="33.7" r="5"/><circle cx="180" cy="83.7" r="5"/></g><text x="6" y="20">Born</text><text x="136" y="20" text-anchor="middle">Prize</text><text x="232" y="20" text-anchor="end">Died</text><text x="60" y="70">Born</text><text x="180" y="70" text-anchor="middle">Prize</text><text x="297" y="70" text-anchor="end">Still living</text></svg>
+    <p>Select a laureate to shade their lifetime. Everyone whose line shows full color inside the shading was alive at the same time.</p>
+    <p>Curved lines run from a teacher to a student, prize to prize. Dashed lines are family. Turn on “Teachers and students” to see them all.</p>
+    <p>The gray area along the top counts the laureates living in each year. Click a year to see who they were.</p>
+    <h3>Places to start</h3>
+    <button class="try" data-try="solvay=1927&prizes=phy,che">Who met at the 1927 Solvay Conference</button>
+    <button class="try" data-try="who=j-j-thomson&prizes=phy,che">J.J. Thomson and the students who won</button>
+    <button class="try" data-try="who=albert-einstein">Einstein and the laureates of his lifetime</button>
+    <button class="try" data-try="links=1">Every teacher and student in physics</button>
+    <button class="try" data-try="who=edward-witten&prizes=phy,fie">Edward Witten, where physics meets the Fields Medal</button>
+    <p class="foot">Data as of ${fmt(DATA_AS_OF)}. Nobel records: Nobel Foundation. Fields Medal, 2026 and recent deaths: Wikipedia and news reports. Portraits load from Wikipedia. Flags show country of birth, by today’s borders.</p>
+    <p class="foot">“Learned from” covers doctoral advisors and other formative mentors. Sources: Richard Tol, “The Nobel family” (2024), for science and economics prizes through 2022; Mathematics Genealogy Project for the Fields Medal; Wikipedia for newer physics laureates. Literature, peace and most prizes since 2023 have no teacher records here. Solvay rosters come from published photograph captions and participant lists.</p>`}
+  panel.innerHTML=h;panel.classList.toggle("open",!!(p||S.year!=null||S.solvay||S.key));wantPics(panel);
+}
+const lk=p=>`<button class="lk" data-go="${p.id}">${S.cats.size>1||!p.a.some(a=>S.cats.has(a.c))?`<span class="dot" style="background:var(--${first(p).c})" title="${CATS[first(p).c].n}"></span>`:""}${esc(p.n)}</button>`;
+const who=ps=>`<ul class="names">${ps.map(p=>`<li>${lk(p)}</li>`).join("")}</ul>`;
+const solvays=(ys,pre="",name="")=>pre+ys.map(y=>`<button class="lk" data-solvay="${y}">${name||y}</button>`).join(", ");
+const and=l=>l.length<2?l.join(""):l.slice(0,-1).join(", ")+" and "+l[l.length-1];
+function more(ps){const c=[...new Set(ps.filter(p=>!p.a.some(a=>S.cats.has(a.c))).map(p=>p.a[0].c))];return c.length?`<button class="more" data-more="${c}">Show ${and(c.map(k=>CATS[k].n.toLowerCase()))} on the chart too</button>`:""}
+function connections(p){
+  const T=teachers(p),O=(p.m||[]).filter(t=>!byId.has(t)),U=students(p),F=family(p),W=[...new Set(shared(p))].filter(q=>!q.org),V=Object.keys(SOLVAY).filter(y=>SOLVAY[y].p.includes(p.id)),d=[];
+  const li=a=>`<ul>${a.map(x=>`<li>${x}</li>`).join("")}</ul>`;
+  if(F.length)d.push(["Family",li(F.map(([q,rel])=>`${lk(q)}, ${rel}`))]);
+  if(T.length||O.length)d.push(["Learned from",li([...T.map(lk),...O.map(t=>{const x=CLASS.get(t).filter(q=>q!==p);return esc(t)+(x.length?`<span class="muted">, who also taught</span> ${and(x.slice(0,8).map(lk))}`:"")})])]);
+  if(U.length)d.push(["Taught",li(U.map(lk))]);
+  if(W.length)d.push(["Shared prize",li(W.map(lk))]);
+  if(V.length)d.push(["At Solvay",solvays(V)]);
+  if(!d.length)return "";
+  return `<h3>Connections</h3><dl class="cx">${d.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join("")}</dl>${more([...T,...U,...F.map(f=>f[0])])}`}
+function route(p,q){const c=chain(p,q);if(!c)return `<p class="muted" style="margin-top:8px">No chain of teachers, family, shared prizes or Solvay meetings links them in these records.</p>`;
+  const nm=k=>byId.has(k)?lk(byId.get(k)):esc(k);
+  return `<p style="margin:8px 0 0"><strong>${c.length===1?"Directly connected":`Connected in ${c.length} steps`}</strong></p><ul class="path"><li>${lk(p)}</li>${c.map(([how,k])=>`<li class="how">${esc(how)}</li><li>${nm(k)}</li>`).join("")}</ul>`}
+function compare(p,q){return overlapText(p,q)+route(p,q)}
+function overlapText(p,q){const s=Math.max(p.B,q.B),e=Math.min(p.D,q.D);const [o,y]=p.B<=q.B?[p,q]:[q,p];
+  if(e<=s)return `<p>Their lives never overlapped. ${esc(o.n)} died in ${Math.floor(o.D)}, and ${esc(y.n)} was born in ${Math.floor(y.B)}.</p>`;
+  const n=Math.floor(e-s),end=e>=TODAY?"and both are still living":`until ${Math.floor(e)}`;let t=`<p>Both were alive from ${Math.floor(s)} ${end}, about ${n} ${plural(n,"year","years")}.`;
+  const la=Math.max(awT(p.a[0]),awT(q.a[0]));t+=la<e?` Both were laureates from ${Math.floor(la)}.`:` They were never living laureates at the same time.`;
+  if(e<y.B+ADULT)t+=` ${esc(y.n)} was still under ${ADULT} when the overlap ended.`;
+  return t+"</p>"}
+
+/* ---------- state in the address, so a view can be shared ---------- */
+let quiet=false;
+function save(){if(quiet)return;const o=[];if(S.sel)o.push("who="+S.sel.id);if(S.cats.size!==1||!S.cats.has("phy"))o.push("prizes="+[...S.cats].join(","));if(S.year!=null)o.push("year="+S.year);if(S.sort!=="award")o.push("order="+S.sort);if(S.solvay)o.push("solvay="+S.solvay);if(S.links)o.push("links=1");
+  try{history.replaceState(null,"",o.length?"#"+o.join("&"):location.pathname+location.search)}catch(e){}}
+function load(hash){const h=new URLSearchParams(hash);const c=(h.get("prizes")||"phy").split(",").filter(k=>CATS[k]);S.cats=new Set(c.length?c:["phy"]);
+  S.year=/^\d{4}$/.test(h.get("year")||"")?+h.get("year"):null;S.sort=["award","birth","age","name"].includes(h.get("order"))?h.get("order"):"award";S.rel=null;S.hide=false;S.cmp=null;S.fit=true;S.links=h.get("links")==="1";S.solvay=SOLVAY[h.get("solvay")]?+h.get("solvay"):null;S.key=false;if(S.solvay)S.hide=true;
+  const p=byId.get(h.get("who"));S.sel=p||null;if(p&&!p.a.some(a=>S.cats.has(a.c)))S.cats.add(p.a[0].c);
+  sync();refresh();drawPanel();if(p)reveal(p)}
+function sync(){document.querySelectorAll("#prizes input").forEach(i=>i.checked=S.cats.has(i.value));$("sort").value=S.sort;$("yr").value=S.year??"";$("live").checked=S.live;$("links").checked=S.links;$("q").value=S.q;document.querySelectorAll("#views button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===S.view))}
+function reveal(p){const i=rows.findIndex(r=>r.p===p);if(i<0)return;const t=i*rh;if(t<scroll.scrollTop+20||t>scroll.scrollTop+H-rh-(innerWidth<=1000?H*.5:20))scroll.scrollTop=Math.max(0,t-H*(innerWidth<=1000?.2:.4))}
+function select(p,show){S.sel=p;S.rel=null;S.cmp=null;S.hide=false;S.key=false;if(p){S.year=S.solvay=null;if(!p.a.some(a=>S.cats.has(a.c)))S.cats.add(p.a[0].c)}sync();refresh();if(p&&show&&!rows.some(r=>r.p===p)){S.q="";S.live=false;sync();refresh()}drawPanel();panel.scrollTop=0;if(p&&show)reveal(p);draw()}
+function pinYear(y){S.year=y;S.solvay=null;S.sel=null;S.rel=null;S.hide=false;S.key=false;sync();refresh();drawPanel();panel.scrollTop=0}
+
+/* ---------- events ---------- */
+$("prizes").innerHTML=CK.map(k=>`<label style="--c:var(--${k})"><input type="checkbox" value="${k}"><span>${CATS[k].n} <span class="n">${PEOPLE.filter(p=>p.a.some(a=>a.c===k)).length}</span></span></label>`).join("");
+$("prizes").onchange=e=>{e.target.checked?S.cats.add(e.target.value):S.cats.delete(e.target.value);if(S.sel&&!S.sel.a.some(a=>S.cats.has(a.c)))S.sel=null,S.rel=null;S.fit=true;refresh();drawPanel()};
+$("q").oninput=e=>{S.q=e.target.value;scroll.scrollTop=0;refresh()};
+$("sort").onchange=e=>{S.sort=e.target.value;refresh();if(S.sel)reveal(S.sel)};
+$("live").onchange=e=>{S.live=e.target.checked;refresh()};
+$("links").onchange=e=>{S.links=e.target.checked;draw();save()};
+$("yr").onchange=e=>{const y=parseInt(e.target.value,10);if(!e.target.value){S.year=null;refresh();drawPanel()}else if(y>=1840&&y<=Math.floor(TODAY))pinYear(y);else sync()};
+$("views").onclick=e=>{const v=e.target.dataset.v;if(!v)return;const mid=(scroll.scrollTop+H/2)/rh;S.view=v;sync();build();layout();scroll.scrollTop=mid*rh-H/2;if(S.sel)reveal(S.sel);draw()};
+$("keybtn").onclick=()=>{S.sel=null;S.year=S.solvay=null;S.key=true;sync();refresh();drawPanel()};
+panel.onclick=e=>{const b=e.target.closest("button");if(!b)return;
+  if(b.classList.contains("close")){S.year=S.solvay=null;S.key=false;select(null);return}
+  if(b.dataset.go)select(byId.get(b.dataset.go),true);
+  else if(b.dataset.solvay){S.sel=null;S.year=null;S.rel=null;S.solvay=+b.dataset.solvay;S.hide=true;SOLVAY[S.solvay].p.forEach(k=>{const p=byId.get(k);if(!p.a.some(a=>S.cats.has(a.c)))S.cats.add(p.a[0].c)});S.fit=true;sync();refresh();drawPanel();panel.scrollTop=0;scroll.scrollTop=0}
+  else if(b.dataset.more){b.dataset.more.split(",").forEach(k=>S.cats.add(k));S.fit=true;sync();refresh();drawPanel();if(S.sel)reveal(S.sel)}
+  else if(b.dataset.rel){S.rel=S.rel===b.dataset.rel?null:b.dataset.rel;if(!S.rel)S.hide=false;refresh();drawPanel();if(S.sel)reveal(S.sel);const n=panel.querySelector(`[data-rel="${b.dataset.rel}"]`);n&&n.focus({preventScroll:true})}
+  else if(b.dataset.try)load(b.dataset.try)};
+panel.onchange=e=>{if(e.target.id==="hide"){S.hide=e.target.checked;refresh();if(S.sel)reveal(S.sel)}
+  if(e.target.id==="cmp"){const v=fold(e.target.value.trim()),q=v&&(PEOPLE.find(p=>fold(p.n)===v)||PEOPLE.find(p=>!p.org&&p!==S.sel&&fold(p.n).includes(v)));S.cmp=q||null;if(q)e.target.value=q.n;$("out").innerHTML=q?compare(S.sel,q):v?"<p>No laureate has that name. Pick one from the list.</p>":""}};
+labels.onclick=e=>{const b=e.target.closest("[data-id]");if(b){const p=byId.get(b.dataset.id);select(p===S.sel?null:p);scroll.focus({preventScroll:true})}};
+scroll.addEventListener("scroll",()=>{hideTip();draw()},{passive:true});
+const rowAt=e=>{const y=e.clientY-scroll.getBoundingClientRect().top+scroll.scrollTop-(S.view==="overview"?4:0);const i=Math.floor(y/rh);return rows[i]?i:-1};
+function hideTip(){tip.hidden=true;hover=-1;hoverYear=null}
+function showTip(e,h){tip.innerHTML=h;tip.hidden=false;const r=tip.getBoundingClientRect();tip.style.left=Math.min(innerWidth-r.width-8,e.clientX+16)+"px";tip.style.top=(e.clientY+22+r.height>innerHeight?e.clientY-r.height-14:e.clientY+18)+"px"}
+let drag=null;
+function move(e){
+  if(drag){const dx=e.clientX-drag.x;if(Math.abs(dx)>4)drag.on=true;if(drag.on&&!S.fit){const k=dx/W*(drag.b-drag.a);S.x0=drag.a-k;S.x1=drag.b-k;clamp();tip.hidden=true;draw()}return}
+  if(e.pointerType==="touch")return;
+  const x=e.clientX-plot.getBoundingClientRect().left;hoverYear=x>=0&&x<=W&&T(x)<=TODAY?Math.floor(T(x)):null;
+  if(e.currentTarget===strip){hover=-1;tip.hidden=true;strip.title=""}
+  else{hover=rowAt(e);const r=rows[hover];if(!r)tip.hidden=true;
+    else if(r.gap)showTip(e,`<b>${r.gap}</b>Not awarded${r.note?", "+r.note:""}`);
+    else{const p=r.p;showTip(e,`<b>${esc(p.n)}</b>${p.org?"Founded "+p.b.slice(0,4):p.b.slice(0,4)+(p.d?"–"+p.d.slice(0,4):", still living")}<br>${p.a.map(a=>CATS[a.c].n+" "+a.y+(a.k?", "+esc(a.k):"")).join("<br>")}`)}}
+  draw()}
+for(const cv of [strip,plot]){cv.onpointermove=move;cv.onpointerleave=()=>{hideTip();draw()};
+  cv.onpointerdown=e=>{drag={x:e.clientX,a:S.x0,b:S.x1,on:false};try{cv.setPointerCapture(e.pointerId)}catch(_){}};
+  cv.onpointercancel=()=>drag=null;
+  cv.onpointerup=e=>{const d=drag;drag=null;if(!d||d.on)return;const x=e.clientX-plot.getBoundingClientRect().left;
+    if(cv===strip){const y=Math.floor(T(x));if(y>=1840&&y<=TODAY)y===S.year?(S.year=null,refresh(),sync(),drawPanel()):pinYear(y)}
+    else{const r=rows[rowAt(e)];hideTip();select(r&&r.p&&r.p!==S.sel?r.p:null);scroll.focus({preventScroll:true})}}}
+function clamp(){const s=S.x1-S.x0,hi=TODAY+s*.06;if(S.x0<1810){S.x0=1810;S.x1=1810+s}if(S.x1>hi){S.x1=hi;S.x0=hi-s}}
+function zoom(f,cx){const t=T(cx),k=(t-S.x0)/(S.x1-S.x0);let s=(S.x1-S.x0)*f;const full=TODAY-1810;if(s>=full){S.fit=true;layout();draw();return}s=Math.max(15,s);S.fit=false;S.x0=t-k*s;S.x1=S.x0+s;clamp();draw()}
+const mid=()=>S.year!=null?X(S.year+.5):S.sel?X((S.sel.B+S.sel.D)/2):W*.6;
+$("zi").onclick=()=>zoom(.7,mid());$("zo").onclick=()=>zoom(1/.7,W/2);$("zf").onclick=()=>{S.fit=true;layout();draw()};
+$("chart").addEventListener("wheel",e=>{if(e.ctrlKey||e.metaKey){e.preventDefault();zoom(Math.exp(e.deltaY*.004),e.clientX-plot.getBoundingClientRect().left)}else if(Math.abs(e.deltaX)>Math.abs(e.deltaY)&&!S.fit){e.preventDefault();const k=e.deltaX/W*(S.x1-S.x0);S.x0+=k;S.x1+=k;clamp();draw()}},{passive:false});
+scroll.onkeydown=e=>{const d={ArrowDown:1,ArrowUp:-1}[e.key];if(d){e.preventDefault();let i=rows.findIndex(r=>r.p===S.sel);i=i<0?(d>0?-1:rows.length):i;do i+=d;while(rows[i]&&rows[i].gap);if(rows[i])select(rows[i].p,true)}
+  else if(e.key==="+"||e.key==="=")zoom(.7,mid());else if(e.key==="-")zoom(1/.7,W/2);else if(e.key==="0")$("zf").click()};
+addEventListener("keydown",e=>{if(e.key==="Escape"&&(S.sel||S.year!=null||S.solvay||S.key)){S.year=S.solvay=null;S.key=false;select(null)}});
+addEventListener("hashchange",()=>load(location.hash.slice(1)));
+matchMedia("(prefers-color-scheme:dark)").addEventListener("change",()=>{colors();draw()});
+new ResizeObserver(()=>{const w=scroll.clientWidth-LW;if(w!==W||scroll.clientHeight!==H){layout();draw()}}).observe(scroll);
+document.documentElement.style.setProperty("--flags",`url(${FLAGS.src})`);
+colors();load(location.hash.slice(1));
+document.fonts&&document.fonts.ready.then(draw);
+</script>
+</body>
+</html>

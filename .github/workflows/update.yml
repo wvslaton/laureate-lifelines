@@ -1,0 +1,48 @@
+name: Check for new laureates
+# On the 15th of each month, so October's run comes just after the announcements.
+# Proposes changes as a pull request. Nothing reaches the page until you merge it.
+on:
+  schedule:
+    - cron: "23 11 15 * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+  pull-requests: write
+concurrency: update
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Set the commit author
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+      - name: Look for changes
+        run: python3 scripts/update.py
+      - name: Check and build
+        run: python3 tests/check_data.py && python3 scripts/build.py
+      - name: Propose the changes
+        run: |
+          cat update-report.md >> "$GITHUB_STEP_SUMMARY"
+          if git diff --quiet -- data; then echo "Nothing new."; exit 0; fi
+          git switch -C laureate-update
+          git add data
+          git commit -m "Update laureate data"
+          git push --force origin laureate-update
+          if [ -n "$(gh pr list --head laureate-update --state open --json number --jq '.[].number')" ]; then
+            gh pr edit laureate-update --body-file update-report.md
+          else
+            gh pr create --base main --head laureate-update --title "Laureate update, $(date +'%B %Y')" --body-file update-report.md
+          fi
+      - name: Record the check
+        # GitHub switches off scheduled runs after 60 days without activity in a
+        # public repository. This small monthly commit keeps the repository active.
+        if: always()
+        run: |
+          git switch -f main
+          date -u +"%Y-%m-%d" > data/last_checked.txt
+          git add data/last_checked.txt
+          git diff --cached --quiet || { git commit -m "Record monthly check"; git push origin main; }
