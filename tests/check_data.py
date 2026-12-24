@@ -49,6 +49,14 @@ for a, b, *_ in family:
     problems += [f"family.json: no laureate has the id {x}" for x in (a, b) if x not in by_id]
 for y, meeting in solvay.items():
     problems += [f"solvay.json {y}: no laureate has the id {x}" for x in meeting["p"] if x not in by_id]
+for e in load("events.json"):
+    what = f"events.json {e.get('y')} {e.get('n')}"
+    if not (isinstance(e.get("y"), int) and 1800 < e["y"] < 2100 and e.get("n") and e.get("t") and e.get("r") in (1, 2, 3)):
+        problems.append(f"{what}: needs y (year), n (name), t (sentence) and r (1, 2 or 3)")
+    problems += [f"{what}: unknown prize {c}" for c in e.get("c", []) if c not in ("phy", "che", "med", "lit", "pea", "eco", "fie")]
+    problems += [f"{what}: no laureate has the id {x}" for x in e.get("p", []) if x not in by_id]
+    problems += [f"{what}: {x} had died, or was not born yet" for x in e.get("p", []) if x in by_id
+                 and not year(by_id[x]["b"]) <= e["y"] <= year(by_id[x].get("d", "9999"))]
 problems += [f"overrides.json: no laureate has the id {x}" for x in overrides if x not in by_id]
 shares = {}
 for p in people:

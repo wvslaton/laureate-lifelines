@@ -58,6 +58,7 @@ def main():
         "/*FAMILY*/": compact(load("family.json")),
         "/*SOLVAY*/": compact(load("solvay.json")),
         "/*GAPS*/": compact(load("gap_notes.json")),
+        "/*EVENTS*/": compact(load("events.json")),
         "/*FLAGS*/": compact(flags),
     }
     page = (SRC / "template.html").read_text(encoding="utf-8")

@@ -11,6 +11,7 @@
   color-scheme:light;
   --page:#e9eef0; --sheet:#ffffff; --ink:#15202a; --ink2:#566571; --rule:#d5dde1; --rule2:#e9eef0; --hair:#8796a1;
   --lens:#eef4f6; --press:#15202a; --onpress:#ffffff; --focus:#0f5fc2; --link:#0f55ad; --area:#c3ced5;
+  --war:rgba(206,120,58,.13);
   --phy:#257de0; --che:#f47230; --med:#00b894; --lit:#f2a600; --pea:#ee7fac; --eco:#008a17; --fie:#6a4ce2;
   --serif:"Libre Baskerville",Baskerville,Georgia,serif; --sans:"Libre Franklin","Franklin Gothic Medium",Arial,sans-serif;
   --lw:52px;
@@ -19,6 +20,7 @@
   color-scheme:dark;
   --page:#0e161c; --sheet:#16212a; --ink:#e8eef1; --ink2:#a0afb9; --rule:#2c3b46; --rule2:#212e38; --hair:#728592;
   --lens:#1d2b36; --press:#e8eef1; --onpress:#15202a; --focus:#7db7ff; --link:#8fc1ff; --area:#3a4c59;
+  --war:rgba(255,164,104,.13);
   --phy:#338ced; --che:#e76624; --med:#00a888; --lit:#d28e05; --pea:#e24d8b; --eco:#0aac23; --fie:#9887ef;
 }}
 *{box-sizing:border-box}
@@ -30,7 +32,7 @@ a{color:var(--link);text-underline-offset:2px}
 :focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 [hidden]{display:none!important}
 
-header{padding:14px 18px 10px;display:grid;grid-template-columns:auto 1fr;gap:9px 32px;align-items:center}
+header{padding:14px 18px 10px;display:grid;grid-template-columns:auto 1fr auto;gap:9px 28px;align-items:center}
 h1{font:400 23px/1.15 var(--serif);margin:0;letter-spacing:-.01em}
 .prizes{min-width:0;display:flex;flex-wrap:wrap;gap:4px 16px;border:0;margin:0;padding:0}
 .prizes label{display:inline-flex;align-items:center;gap:7px;cursor:pointer;padding:4px 0;color:var(--ink2);white-space:nowrap}
@@ -38,17 +40,20 @@ h1{font:400 23px/1.15 var(--serif);margin:0;letter-spacing:-.01em}
 .prizes input:checked{background:var(--c)}
 .prizes input:checked + span{color:var(--ink);font-weight:600}
 .prizes .n{font-size:12px;font-weight:400;color:var(--ink2);font-variant-numeric:tabular-nums}
-.search{width:214px;padding:5px 11px;border:1px solid var(--rule);background:var(--sheet);border-radius:3px}
+.search{width:168px;padding:5px 9px;border:1px solid var(--rule);background:var(--sheet);border-radius:3px}
 .search::placeholder{color:var(--ink2)}
-.tools{min-width:0;grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px 17px;align-items:center;color:var(--ink2)}
+.tools{min-width:0;grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px 13px;align-items:center;color:var(--ink2)}
 .tools label{display:inline-flex;gap:7px;align-items:center}
 .tools select,.tools input[type=number]{border:1px solid var(--rule);background:var(--sheet);border-radius:3px;padding:4px 7px;color:var(--ink)}
-.tools input[type=number]{width:76px}
+.tools input[type=number]{width:66px}
 .seg{display:inline-flex;border:1px solid var(--rule);background:var(--sheet);border-radius:3px;overflow:hidden}
 .seg button{border:0;background:none;padding:5px 11px;color:var(--ink2)}
 .seg button + button{border-left:1px solid var(--rule)}
 .seg button[aria-pressed=true]{background:var(--press);color:var(--onpress)}
 .seg button:focus-visible{outline-offset:-3px}
+.btn{border:1px solid var(--rule);background:var(--sheet);border-radius:3px;padding:5px 11px;color:var(--ink2);white-space:nowrap}
+.btn[aria-pressed=true]{background:var(--press);color:var(--onpress);border-color:var(--press)}
+.pair{display:inline-flex;gap:8px}
 .count{margin-left:auto;font-variant-numeric:tabular-nums}
 
 main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 348px;border-top:1px solid var(--rule)}
@@ -57,6 +62,14 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 348px;
 .top .lab{width:var(--lw);flex:none;padding:8px 6px 0 14px;font-size:12px;line-height:1.3;color:var(--ink2);overflow:hidden}
 .v-overview .top .lab{padding-left:8px;font-size:11px}
 .top .lab b{display:block;font:400 21px/1.1 var(--serif);color:var(--ink)}
+#events{position:relative;height:55px;flex:none;border-bottom:1px solid var(--rule);overflow:hidden;font-size:12px}
+#events .cap{position:absolute;left:14px;top:14px;color:var(--ink2)} .v-overview #events .cap{display:none}
+#evs{position:absolute;left:var(--lw);right:0;top:0;bottom:0}
+.ev{position:absolute;display:flex;align-items:flex-start;border:0;background:none;padding:0;color:var(--ink);white-space:nowrap;line-height:16px;text-align:left}
+.ev::before{content:"";position:absolute;left:0;top:3px;bottom:0;width:1px;background:var(--hair)} .ev.l::before{left:auto;right:0}
+.ev span{display:block;padding:0 6px 0 5px} .ev.dotonly{width:13px;height:15px;bottom:1px}
+.ev.dotonly::before{left:4px;top:5px;width:5px;height:5px;bottom:auto;border-radius:50%}
+.ev:hover,.ev.on{color:var(--link)} .ev:hover::before,.ev.on::before{background:var(--link)} .ev:focus-visible{outline-offset:-2px}
 #strip{flex:1;min-width:0;display:block;cursor:crosshair;touch-action:pan-y}
 #scroll{flex:1;min-height:0;overflow-y:scroll;overflow-x:hidden;position:relative;outline-offset:-3px}
 #space{position:relative}
@@ -115,6 +128,15 @@ dl.cx{grid-template-columns:92px 1fr;gap:7px 8px;margin:6px 0 0}
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:1px}
 .more{margin:8px 0 0;border:1px solid var(--rule);background:none;border-radius:3px;padding:5px 11px;color:var(--ink)}
 .more:hover{background:var(--rule2)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0} .acts .more{margin:0}
+.gname{display:block;width:100%;resize:none;overflow:hidden;font:400 21px/1.25 var(--serif);border:0;border-bottom:1px solid var(--rule);background:none;padding:0 0 4px;color:var(--ink)}
+.gname::placeholder{color:var(--ink)} .gname:focus::placeholder{color:var(--ink2)}
+.cast{list-style:none;margin:10px 0 0;padding:0} .cast li{display:flex;align-items:center;gap:8px;border-top:1px solid var(--rule);min-height:34px}
+.cast .lk{flex:1;min-width:0} .cast .yrs{color:var(--ink2);font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cast .x{border:0;background:none;width:28px;height:30px;color:var(--ink2);font-size:18px;line-height:1;border-radius:3px} .cast .x:hover{background:var(--rule2);color:var(--ink)}
+.evt{border-left:4px solid var(--hair);padding:1px 0 1px 12px;margin:0 0 14px} .evt strong{font-weight:600} .evt p{margin:2px 0 4px} .evt .names{columns:1;margin:0}
+#ages{width:100%;height:auto;display:block;margin:10px 0 6px;cursor:pointer;touch-action:pan-y} #ages text{font:12px var(--sans);fill:var(--ink2)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 14px} .two .names{columns:1}
 .path{list-style:none;margin:6px 0 8px;padding:0} .path li{padding:2px 0} .path .how{color:var(--ink2);padding-left:14px;font-size:13px}
 .chk{display:flex;gap:8px;align-items:center;margin:12px 0 0}
 .cmp{width:100%;padding:7px 10px;border:1px solid var(--rule);border-radius:3px;background:var(--sheet)}
@@ -133,12 +155,14 @@ dl.cx{grid-template-columns:92px 1fr;gap:7px 8px;margin:6px 0 0}
   #keybtn{display:inline-block;border:1px solid var(--rule);background:var(--sheet);border-radius:3px;padding:5px 11px}
 }
 @media (max-width:760px){
-  header{padding:10px 12px 8px;grid-template-columns:minmax(0,1fr);gap:7px}
+  header{padding:10px 12px 8px;grid-template-columns:minmax(0,1fr) auto;gap:7px}
+  .prizes{grid-row:2;grid-column:1/-1} .pair .btn{padding:6px 11px}
   h1{font-size:19px}
   .prizes{flex-wrap:nowrap;overflow-x:auto;margin:0 -12px;padding:0 12px;scrollbar-width:none}
   .prizes label{min-height:34px}
   .search{width:172px;font-size:16px}
   .tools{flex-wrap:nowrap;overflow-x:auto;margin:0 -12px;padding:2px 12px;gap:12px;scrollbar-width:none}
+  #events .cap{left:8px}
   .tools > *{flex:none} .tools select,.tools input[type=number]{font-size:16px} .seg button{padding:7px 11px} .count{margin-left:0}
   .top{height:70px}
   .row{padding-left:8px;gap:5px;font-size:13px} .row .y{width:29px;font-size:11px}
@@ -152,15 +176,17 @@ dl.cx{grid-template-columns:92px 1fr;gap:7px 8px;margin:6px 0 0}
 <header>
   <h1>Laureate lifelines</h1>
   <fieldset class="prizes" id="prizes" aria-label="Prizes shown"></fieldset>
+  <span class="pair"><button class="btn" id="grp" aria-pressed="false">Your group</button><button class="btn" id="share" aria-live="polite" title="Copy a link that opens this same view">Share</button></span>
   <div class="tools">
     <input class="search" id="q" type="search" placeholder="Name, topic, country" aria-label="Search laureates">
     <span class="seg" id="views" role="group" aria-label="Row size">
       <button data-v="overview">Overview</button><button data-v="compact">Names</button><button data-v="detailed">Details</button>
     </span>
-    <label>Order by <select id="sort"><option value="award">prize year</option><option value="birth">birth year</option><option value="age">age reached</option><option value="name">name</option></select></label>
+    <label>Order by <select id="sort"><option value="award">prize year</option><option value="birth">birth year</option><option value="age">age reached</option><option value="won">age at prize</option><option value="name">name</option></select></label>
     <label>Living in <input id="yr" type="number" min="1850" step="1" placeholder="1927" aria-label="Show who was living in this year"></label>
     <label><input id="live" type="checkbox"> Still living</label>
     <label><input id="links" type="checkbox"> Teachers and students</label>
+    <label><input id="miles" type="checkbox"> Milestones</label>
     <span class="seg" role="group" aria-label="Zoom the years"><button id="zo" aria-label="Zoom out">−</button><button id="zi" aria-label="Zoom in">+</button><button id="zf">All years</button></span>
     <button id="keybtn">How to read this</button>
     <span class="count" id="count" aria-live="polite"></span>
@@ -169,6 +195,7 @@ dl.cx{grid-template-columns:92px 1fr;gap:7px 8px;margin:6px 0 0}
 <main>
   <section class="chart" id="chart" aria-label="Timeline of lives">
     <div class="top"><div class="lab" id="lab"></div><canvas id="strip" role="img" aria-label="Number of laureates living in each year"></canvas></div>
+    <div id="events" hidden><span class="cap">Milestones</span><div id="evs" role="group" aria-label="Milestones in history"></div></div>
     <div id="scroll" tabindex="0" aria-label="Lifelines. Use the up and down arrow keys to move between laureates."><div id="space"><canvas id="plot"></canvas><div id="labels"></div></div></div>
     <div class="empty" id="empty" hidden></div>
   </section>
@@ -190,6 +217,8 @@ const EARLIER=/*EARLIER*/;
 const SOLVAY=/*SOLVAY*/;
 /* Years with no prize; any other missing year is found automatically. */
 const GAP_NOTES=/*GAPS*/;
+/* Milestones: y year, n name, t sentence, c prizes it belongs with (all if missing), p laureates involved, r importance (1 is highest) */
+const EVENTS=/*EVENTS*/;
 </script>
 <script>
 "use strict";
@@ -242,14 +271,15 @@ function chain(p,q){ // shortest route from one laureate to another
     edge.flatMap(x=>(NET.get(x)||[]).map(([k,y,t])=>[k,x,y,t])).sort((a,b)=>a[0]-b[0]).forEach(([,x,y,t])=>{if(!from.has(y)){from.set(y,[x,t]);next.push(y)}});edge=next}
   if(!from.has(q.id))return null;const o=[];for(let x=q.id;from.get(x);x=from.get(x)[0])o.unshift([from.get(x)[1],x]);return o}
 
-const S={links:false,solvay:null,cats:new Set(["phy"]),view:innerWidth<760?"compact":"overview",sort:"award",q:"",live:false,sel:null,year:null,rel:null,hide:false,x0:0,x1:0,fit:true,cmp:null};
+const S={links:false,solvay:null,cats:new Set(["phy"]),view:innerWidth<760?"compact":"overview",sort:"award",q:"",live:false,sel:null,year:null,rel:null,hide:false,x0:0,x1:0,fit:true,cmp:null,group:[],title:"",only:false,shut:false,was:["phy"],undo:null,ages:false,miles:false};
 let rows=[],rh=24,hover=-1,hoverYear=null,W=0,H=0,LW=52,C={},counts=[];
 const strip=$("strip"),plot=$("plot"),scroll=$("scroll"),space=$("space"),labels=$("labels"),panel=$("panel"),tip=$("tip");
 
 /* ---------- which rows ---------- */
 const active=p=>p.a.filter(a=>S.cats.has(a.c));
 const first=p=>active(p)[0]||p.a[0];
-const pool=()=>PEOPLE.filter(p=>p.a.some(a=>S.cats.has(a.c)));
+const members=()=>S.group.map(k=>byId.get(k)), grouped=()=>S.only&&S.group.length>0;
+const pool=()=>{const on=p=>p.a.some(a=>S.cats.has(a.c));if(!grouped())return PEOPLE.filter(on);const m=new Set(members());if(S.sel)m.add(S.sel);return PEOPLE.filter(p=>m.has(p)&&on(p))};
 function relation(p,kind){ // Set of people related to p, among the prizes shown
   const o=new Set(), at=awT(first(p));
   for(const q of pool()){ if(q===p||q.org)continue;
@@ -265,11 +295,11 @@ function build(){
   const words=fold(S.q).split(/\s+/).filter(Boolean);
   match=S.sel&&!S.sel.org&&S.rel?relation(S.sel,S.rel):S.year!=null?new Set([...livingIn(S.year),...activeIn(S.year)]):S.solvay?new Set(SOLVAY[S.solvay].p.map(k=>byId.get(k))):null;
   let r=pool().filter(p=>(!S.live||p.alive)&&words.every(w=>p.S.includes(w))&&(!S.hide||!match||match.has(p)||p===S.sel));
-  const key={award:p=>first(p).y*10+CK.indexOf(first(p).c),birth:p=>p.B,age:p=>-(p.D-p.B)}[S.sort];
+  const key={award:p=>first(p).y*10+CK.indexOf(first(p).c),birth:p=>p.B,age:p=>-(p.D-p.B),won:p=>p.org?999:awT(first(p))-p.B}[S.sort];
   if(S.sort==="name")r.sort((a,b)=>sur(a).localeCompare(sur(b)));
   else r.sort((a,b)=>key(a)-key(b)||a.i-b.i);
   rows=r.map(p=>({p}));
-  if(S.cats.size===1&&S.sort==="award"&&!words.length&&!S.live&&!(S.hide&&match)&&!S.cats.has("fie")){
+  if(S.cats.size===1&&S.sort==="award"&&!grouped()&&!words.length&&!S.live&&!(S.hide&&match)&&!S.cats.has("fie")){
     const c=[...S.cats][0],ys=new Set(r.flatMap(p=>active(p).map(a=>a.y))),lo=Math.min(...ys),hi=Math.max(...ys);
     for(let y=lo;y<=hi;y++)if(!ys.has(y))rows.push({gap:y,note:(GAP_NOTES[c]||{})[y]||""});
     rows.sort((a,b)=>(a.gap||first(a.p).y)-(b.gap||first(b.p).y));
@@ -284,9 +314,30 @@ function build(){
 const sur=p=>{const w=fold(p.n).replace(/,? (jr\.?|sr\.?|i+)$/,"").split(" ");const k=w.findIndex((x,i)=>i&&/^(van|von|de|der|'t|da|la|le)$/.test(x));return (p.org?w:k>0?w.slice(k):w.slice(-1)).join(" ")};
 function fitDomain(){const v=rows.filter(r=>r.p);const lo=v.length?Math.min(...v.map(r=>r.p.B)):1840;S.x0=Math.floor((lo-3)/10)*10;S.x1=TODAY+ (TODAY-S.x0)*(W<500?.1:.045)}
 
+/* ---------- wars and milestones ---------- */
+const WARS=[["World War I","WWI",dec("1914-07-28"),dec("1918-11-11")],["World War II","WWII",dec("1939-09-01"),dec("1945-09-02")]];
+function drawWars(g,h){g.fillStyle=C.war;for(const [,,a,b] of WARS)g.fillRect(X(a),0,X(b)-X(a),h)}
+const milestones=()=>EVENTS.filter(e=>!e.c||e.c.some(c=>S.cats.has(c)));
+let evKey="";
+function drawEvents(){ // the most important names first, on two lanes; the rest stay as dots until there is room
+  $("events").hidden=!S.miles;if(!S.miles){evKey="";return}
+  const key=[S.x0,S.x1,W,S.year,[...S.cats],S.view].join();if(key===evKey)return;evKey=key;
+  const by=new Map();for(const e of milestones())if(e.y>=S.x0&&X(e.y+.5)<=W)(by.get(e.y)||by.set(e.y,[]).get(e.y)).push(e);
+  const lanes=[[],[]],put=new Map(),g=gs;g.font='12px "Libre Franklin",sans-serif';
+  const all=[...by].map(([y,l])=>({y,l:l.slice().sort((a,b)=>a.r-b.r),x:X(y+.5)})).sort((a,b)=>a.l[0].r-b.l[0].r||a.y-b.y);
+  for(const m of all){const w=g.measureText(m.l[0].n).width+12;
+    for(const k of [1,0]){const left=m.x+w>W;const a=left?m.x-w:m.x,b=left?m.x:m.x+w;
+      if(a<0||lanes[k].some(([c,d])=>a<d&&b>c))continue;
+      if(k===0&&lanes[1].some(([c,d])=>m.x>c-2&&m.x<d+2))continue;
+      if(k===1&&lanes[0].some(([,,x])=>x>a-2&&x<b+2))continue;
+      lanes[k].push([a,b,m.x]);put.set(m.y,{k,left,w});break}}
+  $("evs").innerHTML=all.sort((a,b)=>a.y-b.y).map(m=>{const p=put.get(m.y),on=S.year===m.y?" on":"",say=esc(`${m.y}: ${m.l.map(e=>e.n).join(", ")}`);
+    return p?`<button class="ev${p.left?" l":""}${on}" data-ev="${m.y}" aria-label="${say}" style="${p.left?`right:${W-m.x}px`:`left:${m.x}px`};top:${2+p.k*18}px;bottom:5px"><span>${esc(m.l[0].n)}</span></button>`
+      :`<button class="ev dotonly${on}" data-ev="${m.y}" aria-label="${say}" style="left:${m.x-6}px"></button>`}).join("")}
+
 /* ---------- geometry and drawing ---------- */
 const X=t=>(t-S.x0)/(S.x1-S.x0)*W, T=x=>S.x0+x/W*(S.x1-S.x0);
-function colors(){const s=getComputedStyle(document.documentElement);for(const k of ["sheet","ink","ink2","rule","rule2","hair","lens","area","press",...CK])C[k]=s.getPropertyValue("--"+k).trim()}
+function colors(){const s=getComputedStyle(document.documentElement);for(const k of ["sheet","ink","ink2","rule","rule2","hair","lens","area","press","war",...CK])C[k]=s.getPropertyValue("--"+k).trim()}
 function size(cv,w,h){const r=devicePixelRatio||1;cv.style.width=w+"px";cv.style.height=h+"px";cv.width=Math.round(w*r);cv.height=Math.round(h*r);const g=cv.getContext("2d");g.setTransform(r,0,0,r,0,0);return g}
 let gs,gp,SH=86;
 function layout(){
@@ -295,7 +346,7 @@ function layout(){
   document.documentElement.style.setProperty("--lw",LW+"px");
   $("chart").className="chart v-"+S.view;
   W=scroll.clientWidth-LW;H=scroll.clientHeight;SH=strip.parentNode.clientHeight-1;
-  rh=S.view==="compact"?24:S.view==="detailed"?60:Math.max(3,Math.min(24,(H-10)/Math.max(1,rows.length)));
+  rh=S.view==="compact"?24:S.view==="detailed"?60:Math.max(3,Math.min(grouped()?40:24,(H-10)/Math.max(1,rows.length)));
   gs=size(strip,W,SH);gp=size(plot,W,H);
   strip.style.flex="none";
   space.style.height=Math.max(H,rows.length*rh+(S.view==="overview"?8:60))+"px";
@@ -304,13 +355,16 @@ function layout(){
 function ticks(){const span=S.x1-S.x0,px=W/span,st=[1,2,5,10,20,50].find(s=>s*px>=46)||50,o=[];for(let y=Math.ceil(S.x0/st)*st;y<=TODAY;y+=st)o.push(y);return o}
 function drawStrip(){
   const g=gs;g.clearRect(0,0,W,SH);
-  const mx=Math.max(1,...counts.map(c=>c[1])),base=SH-22,top=8,yy=n=>base-(n/mx)*(base-top);
+  const mx=Math.max(1,...counts.map(c=>c[1])),base=SH-22,top=19,yy=n=>base-(n/mx)*(base-top);
+  drawWars(g,base);
   g.fillStyle=C.area;g.beginPath();g.moveTo(X(1901),base);let last=0;
   for(const [y,n] of counts){if(y<1901)continue;const e=Math.min(y+1,TODAY);g.lineTo(X(y),yy(n));g.lineTo(X(e),yy(n));last=X(e)}
   g.lineTo(last,base);g.closePath();g.fill();
   g.font='12px "Libre Franklin",sans-serif';g.fillStyle=C.ink2;g.textBaseline="alphabetic";
   for(const y of ticks()){const x=X(y);g.fillStyle=C.rule;g.fillRect(x,base,1,5);g.fillStyle=C.ink2;const w=g.measureText(y).width;if(x-w/2>=0&&x+w/2<=W)g.fillText(y,x-w/2,SH-5)}
   const y=hoverYear!=null?hoverYear:S.year;
+  const mids=WARS.map(w=>X((w[2]+w[3])/2)),k=[0,1].find(k=>(g.measureText(WARS[0][k]).width+g.measureText(WARS[1][k]).width)/2+8<=mids[1]-mids[0]);
+  if(k!=null)WARS.forEach((v,i)=>{const w=g.measureText(v[k]).width,x=mids[i]-w/2;if(x>=2&&x+w<=W-2)g.fillText(v[k],x,13)});
   if(y!=null&&y>=S.x0){const x=X(y+.5);g.fillStyle=C.ink;g.fillRect(x-.5,0,1,base);
     const c=counts.find(c=>c[0]===y),n=c&&y>=1901?c[1]:0,s=`${y}: ${n} living`;g.font='600 13px "Libre Franklin",sans-serif';const w=g.measureText(s).width,lx=x+w+14>W?x-w-8:x+7;
     g.fillStyle=C.sheet;g.globalAlpha=.86;g.fillRect(lx-3,2,w+6,18);g.globalAlpha=1;g.fillStyle=C.ink;g.fillText(s,lx,16)}
@@ -336,7 +390,7 @@ function curve(g,ia,ib,yc,style){ // teacher's prize to student's prize, arrow a
   g.setLineDash(style==="family"?[5,4]:[]);g.stroke();g.setLineDash([]);
   if(style==="taught"){const e=Math.abs(xb-xa)<14?1:d,x=Math.abs(xb-xa)<14?xb-(S.view==="overview"?3:8):stop;g.beginPath();g.moveTo(x+e*2,yb);g.lineTo(x-e*5,yb-3.6);g.lineTo(x-e*5,yb+3.6);g.closePath();g.fill()}}
 function drawLinks(g,yc){
-  const all=S.links||S.solvay&&S.hide;if(!all&&!S.sel)return;const at=new Map();rows.forEach((r,i)=>r.p&&at.set(r.p,i));
+  const all=S.links||S.solvay&&S.hide||grouped();if(!all&&!S.sel)return;const at=new Map();rows.forEach((r,i)=>r.p&&at.set(r.p,i));
   const vis=(a,b)=>Math.max(yc(a),yc(b))>-20&&Math.min(yc(a),yc(b))<H+20;
   const hot=S.sel||(hover>=0&&rows[hover]&&rows[hover].p)||null;
   g.strokeStyle=g.fillStyle=C.ink;
@@ -352,6 +406,7 @@ function drawPlot(){
   const a=Math.max(0,Math.floor(st/rh)),b=Math.min(rows.length,Math.ceil((st+H)/rh)),p=S.sel;
   const lens=p?[X(p.B),X(p.D)]:null;
   if(lens&&S.year==null){g.fillStyle=C.lens;g.fillRect(lens[0],0,lens[1]-lens[0],H)}
+  drawWars(g,H);
   g.fillStyle=C.rule2;for(const y of ticks())g.fillRect(X(y),0,1,H);
   g.fillStyle=C.hair;g.fillRect(X(TODAY),0,1,H);
   const off=S.view==="detailed"?0:0,yc=i=>i*rh-st+rh/2+(S.view==="overview"?4:0)+off;
@@ -376,7 +431,7 @@ function nameLabels(g,a,b,yc){ // a readable scatter of names beside their lines
     if(strong){g.fillStyle=C.sheet;g.globalAlpha=.9;g.fillRect(x-3,y-13,w+6,18);g.globalAlpha=1}
     if(!strong){g.lineJoin='round';g.lineWidth=5;g.strokeStyle=C.sheet;g.strokeText(s,x,y)}g.fillStyle=strong?C.ink:C.ink2;g.fillText(s,x,y);return true};
   const used=[],usedR=[],free=(i,gap)=>used.every(y=>Math.abs(y-yc(i))>=gap),lab=(i,strong)=>{if(put(i,strong))used.push(yc(i))};
-  const ink=[],si=S.sel?rows.findIndex(r=>r.p===S.sel):-1,hot=S.sel||(S.links&&hover>=0&&rows[hover]&&rows[hover].p);
+  const ink=[],si=S.sel?rows.findIndex(r=>r.p===S.sel):-1,hot=S.sel||((S.links||grouped())&&hover>=0&&rows[hover]&&rows[hover].p);
   if(si>=0){used.push(yc(si));ink.push(si)}if(hover>=0&&hover!==si&&rows[hover]&&rows[hover].p&&free(hover,1)){used.push(yc(hover));ink.push(hover)}
   const kin=hot?linked(hot):new Set();
   if(kin.size)for(let i=a;i<b;i++)if(rows[i].p&&kin.has(rows[i].p)&&!ink.includes(i)){if(free(i,13))lab(i,false);else if(usedR.every(y=>Math.abs(y-yc(i))>=13)&&put(i,false,true))usedR.push(yc(i))}
@@ -388,10 +443,12 @@ const flag=c=>FLAGS.at[c]!=null?`<span class="fl" role="img" aria-label="${esc(c
 function drawLabels(){
   const st=scroll.scrollTop,a=Math.max(0,Math.floor(st/rh)-3),b=Math.min(rows.length,Math.ceil((st+H)/rh)+3);let h="";
   if(S.view==="overview"){
+    if(S.sort==="won"){let last=null,ly=-99;for(let i=0;i<rows.length;i++){const p=rows[i].p;if(p.org)break;const d=Math.floor(awAge(p,first(p)).v/10);if(d!==last){const t=Math.max(i*rh,ly+17);h+=`<span class="dec" style="top:${t}px">${d*10}s</span>`;ly=t;last=d}}}
     if(S.sort==="award"){let last=null,ly=-99;for(let i=0;i<rows.length;i++){const y=rows[i].gap||first(rows[i].p).y,d=Math.floor(y/10);if(d!==last){const t=i*rh;if(t-ly>17){h+=`<span class="dec" style="top:${t}px">${i?d*10:y}</span>`;ly=t}last=d}}}
   } else for(let i=a;i<b;i++){const r=rows[i],top=`top:${i*rh}px;height:${rh}px`;
     if(r.gap){h+=`<div class="row gap" style="${top}"><span class="y">${r.gap}</span><span class="nm">Not awarded${r.note?", "+r.note:""}</span></div>`;continue}
-    const p=r.p,w=first(p),prev=rows[i-1],yv=S.sort==="birth"?Math.floor(p.B):w.y,same=prev&&prev.p&&i>a&&(S.sort==="birth"?Math.floor(prev.p.B):first(prev.p).y)===yv;
+    const side=q=>S.sort==="birth"?Math.floor(q.B):S.sort==="won"?(q.org?"":awAge(q,first(q)).v):first(q).y;
+    const p=r.p,w=first(p),prev=rows[i-1],yv=side(p),same=prev&&prev.p&&i>a&&side(prev.p)===yv;
     const cls="row"+(p===S.sel?" sel":"")+(match&&!match.has(p)&&p!==S.sel?" dim":"")+(i===hover?" hot":"");
     const tag=S.cats.size>1?`<span class="tag" title="${CATS[w.c].n}" style="background:var(--${w.c})"></span>`:"";
     const y=`<span class="y">${same&&S.view==="compact"?"":yv}</span>`;
@@ -400,7 +457,7 @@ function drawLabels(){
   }
   labels.innerHTML=h;wantPics(labels);
 }
-let raf=0;function draw(){if(!raf)raf=requestAnimationFrame(()=>{raf=0;drawStrip();drawPlot();drawLabels()})}
+let raf=0;function draw(){if(!raf)raf=requestAnimationFrame(()=>{raf=0;drawStrip();drawEvents();drawPlot();drawLabels()})}
 function refresh(){build();layout();draw();save()}
 
 /* ---------- portraits: asked for in batches from Wikipedia as rows appear ---------- */
@@ -424,13 +481,13 @@ const wiki=t=>"https://en.wikipedia.org/wiki/"+encodeURIComponent(t.replace(/ /g
 const ext=(u,t)=>`<a href="${u}" target="_blank" rel="noopener">${t}</a>`;
 const plural=(n,a,b)=>n===1?a:b;
 const nameList=ps=>`<ul class="names">${ps.map(p=>`<li><button data-go="${p.id}">${esc(p.n)}</button></li>`).join("")}</ul>`;
-const shownText=()=>S.cats.size===1?(S.cats.has("fie")?"Fields medalists":CATS[[...S.cats][0]].n.toLowerCase()+" laureates"):"the prizes shown";
+const shownText=()=>grouped()?"your group":S.cats.size===1?(S.cats.has("fie")?"Fields medalists":CATS[[...S.cats][0]].n.toLowerCase()+" laureates"):"the prizes shown";
 const hideBox=()=>`<label class="chk"><input type="checkbox" id="hide" ${S.hide?"checked":""}> Hide everyone else</label>`;
 function drawPanel(){
   const p=S.sel;let h="";
   if(p){
     const life=p.org?(p.d?`Active ${p.b.slice(0,4)}–${p.d.slice(0,4)}`:`Founded ${p.b.slice(0,4)}, still active`):p.d?`${p.b.slice(0,4)}–${p.d.slice(0,4)}, lived to ${age(p).s}`:`Born ${p.b.slice(0,4)}, ${age(p).s} years old`;
-    h=`<button class="close" aria-label="Close">×</button><div class="who">${pic(p)}<div><h2>${esc(p.n)}</h2><p class="muted">${life}</p>${ext(wiki(p.w),"Wikipedia")}</div></div>`;
+    h=`<button class="close" aria-label="Close">×</button><div class="who">${pic(p)}<div><h2>${esc(p.n)}</h2><p class="muted">${life}</p>${ext(wiki(p.w),"Wikipedia")}</div></div>${groupActs(p)}`;
     for(const a of p.a){const sh=a.s==="1"?"":", "+({"1/2":"half","1/3":"a third","1/4":"a quarter"}[a.s])+" share";
       h+=`<div class="aw" style="--c:var(--${a.c})"><strong>${CATS[a.c].l}, ${a.y}</strong>${a.x?` (${a.x})`:""}<p>${esc(a.t[0].toUpperCase()+a.t.slice(1))}.</p><p class="muted">${p.org?"":`Aged ${awAge(p,a).s}`}${p.org?sh.replace(/^, ./,m=>m.slice(2).toUpperCase()):sh}</p><div class="links">${a.kw?ext(wiki(a.kw),"About "+esc(a.k)):""}${CATS[a.c].u?ext(`https://www.nobelprize.org/prizes/${CATS[a.c].u}/${a.y}/summary/`,"NobelPrize.org"):""}</div></div>`}
     const d=[];if(p.org)d.push(["Founded",esc(fmt(p.b))]);else d.push(["Born",(flag(p.bc)+esc(fmt(p.b))+(p.bp||p.bc?", "+esc(p.bp||p.bc):""))+(p.bp&&p.bc&&!p.bp.endsWith(p.bc)&&!p.bc.startsWith("the ")?` (now ${esc(p.bc)})`:"")]);
@@ -449,26 +506,83 @@ function drawPanel(){
     h=`<button class="close" aria-label="Close">×</button><h2>Solvay Conference, ${y}</h2><p class="muted">${v.t}. ${l.length} people there won a Nobel Prize, before or after. Curved lines show who taught whom.</p>${more(l)}${hideBox()}<h3>${had.length} already held a prize</h3>${who(had)}<h3>${not.length} would win one later</h3>${who(not)}<h3>Other years</h3><p>${solvays(Object.keys(SOLVAY).filter(k=>+k!==y))}</p>`;
   } else if(S.year!=null){
     const y=S.year,l=livingIn(y),held=l.filter(p=>heldBy(p,y)).sort((a,b)=>first(a).y-first(b).y||a.i-b.i),later=l.filter(p=>!heldBy(p,y)&&y-Math.floor(p.B)>=ADULT).sort((a,b)=>first(a).y-first(b).y||a.i-b.i);
-    h=`<button class="close" aria-label="Close">×</button><h2>${y===Math.floor(TODAY)?"Living today":"Living at the end of "+y}</h2><p class="muted">Counted among ${shownText()}.</p>${hideBox()}<h3>${held.length} already held a prize</h3>${nameList(held)}<h3>${later.length} ${plural(later.length,"adult","adults")} would win one later</h3>${nameList(later)}`;
+    h=`<button class="close" aria-label="Close">×</button><h2>${y===Math.floor(TODAY)?"Living today":"Living at the end of "+y}</h2><p class="muted">Counted among ${shownText()}.</p>${happened(y)}${hideBox()}<h3>${held.length} already held a prize</h3>${nameList(held)}<h3>${later.length} ${plural(later.length,"adult","adults")} would win one later</h3>${nameList(later)}`;
     const orgs=activeIn(y);if(orgs.length)h+=`<h3>${orgs.length} prize-winning ${plural(orgs.length,"organization was","organizations were")} active, before or after winning</h3>${nameList(orgs)}`;
     if(SOLVAY[y])h=h.replace("<label class=\"chk\"",`<p>${solvays([y],"See who met at the ","Solvay Conference that year")}</p>$&`);
+  } else if(S.only&&!S.key){h=groupPanel()
+  } else if(S.ages&&!S.key){h=agesPanel()
   } else {
-    h=`<button class="close" aria-label="Close" ${innerWidth>1000?"hidden":""}>×</button><h2>Each line is a life</h2>
+    h=`<button class="close" aria-label="Close" ${innerWidth>1000&&!S.key?"hidden":""}>×</button><h2>Each line is a life</h2>
     <svg class="key" viewBox="0 0 306 118" role="img" aria-label="A thin line runs from birth to the prize, a thick bar runs from the prize to death, and an arrow end means the person is still living."><g fill="var(--hair)"><rect x="6" y="33" width="130" height="1.5"/><rect x="60" y="83" width="120" height="1.5"/></g><g fill="var(--phy)"><rect x="136" y="29" width="96" height="9"/><path d="M180 79H290L297 83.7L290 88.5H180Z"/></g><g fill="var(--phy)" stroke="var(--sheet)" stroke-width="2"><circle cx="136" cy="33.7" r="5"/><circle cx="180" cy="83.7" r="5"/></g><text x="6" y="20">Born</text><text x="136" y="20" text-anchor="middle">Prize</text><text x="232" y="20" text-anchor="end">Died</text><text x="60" y="70">Born</text><text x="180" y="70" text-anchor="middle">Prize</text><text x="297" y="70" text-anchor="end">Still living</text></svg>
     <p>Select a laureate to shade their lifetime. Everyone whose line shows full color inside the shading was alive at the same time.</p>
     <p>Organizations run from their founding to today, or to the year they closed.</p>
     <p>Curved lines run from a teacher to a student, prize to prize. Dashed lines are family. Turn on “Teachers and students” to see them all.</p>
-    <p>The gray area along the top counts the laureates living in each year. Click a year to see who they were.</p>
+    <p>The gray area along the top counts the laureates living in each year. Click a year to see who they were. The two tinted bands are the world wars.</p>
     <h3>Places to start</h3>
+    <button class="try" data-try="${FOUNDERS}">The founders of quantum mechanics, as a group</button>
+    <button class="try" data-try="order=won&ages=1">How old they were when they won</button>
     <button class="try" data-try="solvay=1927&prizes=phy,che">Who met at the 1927 Solvay Conference</button>
     <button class="try" data-try="who=j-j-thomson&prizes=phy,che">J.J. Thomson and the students who won</button>
     <button class="try" data-try="who=albert-einstein">Einstein and the laureates of his lifetime</button>
     <button class="try" data-try="links=1">Every teacher and student in physics</button>
     <button class="try" data-try="who=edward-witten&prizes=phy,fie">Edward Witten, where physics meets the Fields Medal</button>
-    <p class="foot">Data as of ${fmt(DATA_AS_OF)}. Nobel records: Nobel Foundation. Fields Medal, 2026 and recent deaths: Wikipedia and news reports. Portraits load from Wikipedia. Flags show country of birth, by today’s borders.</p>
+    <p class="foot">Data as of ${fmt(DATA_AS_OF)}. Nobel records: Nobel Foundation. Fields Medal, 2026 and recent deaths: Wikipedia and news reports. Milestone dates: Wikipedia. Portraits load from Wikipedia. Flags show country of birth, by today’s borders.</p>
     <p class="foot">“Learned from” covers doctoral advisors and other formative mentors. Sources: Richard Tol, “The Nobel family” (2024), for science and economics prizes through 2022; Mathematics Genealogy Project for the Fields Medal; Wikipedia for newer physics laureates. Literature, peace and most prizes since 2023 have no teacher records here. Solvay rosters come from published photograph captions and participant lists.</p>`}
-  panel.innerHTML=h;panel.classList.toggle("open",!!(p||S.year!=null||S.solvay||S.key));wantPics(panel);
+  panel.innerHTML=h;panel.classList.toggle("open",!!(p||S.year!=null||S.solvay||S.key||(S.only&&!S.shut)||(S.ages&&!S.only)));grow();wantPics(panel);
 }
+const FOUNDERS="prizes=phy&group=max-planck,albert-einstein,niels-bohr,max-born,erwin-schrodinger,louis-de-broglie,wolfgang-pauli,werner-heisenberg,paul-a-m-dirac&title=Founders%20of%20quantum%20mechanics";
+
+/* ---------- your own group ---------- */
+function grow(){const t=$("gname");if(t){t.style.height="auto";t.style.height=t.scrollHeight+1+"px"}}
+function groupActs(p){const n=S.group.length,have=S.group.includes(p.id);
+  return `<div class="acts"><button class="more" data-${have?"drop":"add"}="${p.id}">${have?"Remove from group":"Add to group"}</button>${n&&!S.only?`<button class="more" data-group="1">See group (${n})</button>`:""}${S.only?`<button class="more" data-group="1">Back to group</button>`:""}</div>`}
+function allAlive(ps){ // the most of these people alive at once, and the first longest stretch when they were
+  const ev=ps.flatMap(p=>[[p.B,1],[p.D,-1]]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);let n=0,best=[0,0,0];
+  ev.forEach(([t,d],i)=>{n+=d;const e=ev[i+1];if(e&&(n>best[0]||n===best[0]&&e[0]-t>best[2]-best[1]))best=[n,t,e[0]]});return best}
+function groupText(){const ps=members().filter(p=>!p.org);if(ps.length<2)return "";const [n,a,b]=allAlive(ps),end=b>=TODAY-.01?"to today":`to ${Math.floor(b)}`,when=`from ${Math.floor(a)} ${end}`;
+  return `<p>${n===ps.length?(n===2?"Both":`All ${n}`)+` were alive ${when}`:n<2?"No two of them were ever alive at the same time":`At most ${n} of the ${ps.length} were alive at once, ${when}`}.</p>`}
+function groupPanel(){const m=members().sort((a,b)=>a.B-b.B),taught=m.some(p=>teachers(p).some(t=>m.includes(t)));
+  let h=`<button class="close" aria-label="Close" ${innerWidth>1000?"hidden":""}>×</button><div style="padding-right:${innerWidth>1000?0:40}px"><textarea class="gname" id="gname" rows="1" maxlength="60" placeholder="Name your group" aria-label="Name of your group">${esc(S.title)}</textarea></div>`;
+  h+=m.length?`<div style="margin-top:12px">${groupText()}${taught?`<p class="muted">Curved lines show who taught whom.</p>`:""}</div>`:`<p style="margin-top:12px">Pick the laureates you want to see together. The chart will show only their lives, and you can share the group as a link.</p>`;
+  h+=`<label for="gadd" style="font-weight:600">Add a laureate</label><input class="cmp" id="gadd" list="gall" placeholder="Type a name" autocomplete="off" style="margin-top:6px"><datalist id="gall">${PEOPLE.filter(q=>!S.group.includes(q.id)).map(q=>`<option value="${esc(q.n)}">`).join("")}</datalist><div class="out" id="gout" aria-live="polite"></div>`;
+  if(m.length)h+=`<ul class="cast">${m.map(p=>`<li>${lk(p)}<span class="yrs">${p.b.slice(0,4)}–${p.d?p.d.slice(0,4):""}</span><button class="x" data-drop="${p.id}" aria-label="Remove ${esc(p.n)}">×</button></li>`).join("")}</ul>`;
+  h+=`<div class="acts">${m.length?`<button class="more" data-share="1">Copy link to this group</button><button class="more" data-clear="1">Start over</button>`:""}${S.undo&&!m.length?`<button class="more" data-undo="1">Put the last group back</button>`:""}<button class="more" data-leave="1">Show everyone</button></div>`;
+  if(!m.length)h+=`<p class="muted" style="margin-top:16px">You can also open anyone on the chart and choose “Add to group”.</p>`;
+  return h}
+function regroup(){if(S.only)S.cats=new Set(S.group.length?CK.filter(k=>members().some(p=>p.a.some(a=>a.c===k))):S.was);S.fit=true}
+function enter(){if(!S.only)S.was=[...S.cats];S.only=true;S.shut=S.key=S.hide=S.live=false;S.sel=S.year=S.solvay=S.rel=null;S.q="";regroup();sync();refresh();drawPanel();panel.scrollTop=scroll.scrollTop=0}
+function leave(){if(!S.only)return;S.only=S.shut=false;S.cats=new Set(S.was);S.fit=true;sync();refresh();drawPanel();scroll.scrollTop=0}
+function addTo(p){if(!S.group.includes(p.id))S.group.push(p.id);S.undo=null;changed()}
+function drop(id){S.group=S.group.filter(k=>k!==id);if(!S.group.length)S.title="";changed()}
+function changed(){const y=panel.scrollTop;if(S.only&&!S.sel)regroup();else if(S.only&&S.sel)S.sel.a.forEach(a=>S.cats.add(a.c));sync();refresh();drawPanel();panel.scrollTop=y}
+function findAdd(v){ // add on a clear match, offer a choice when several names fit
+  v=fold(v.trim());if(!v)return;const free=PEOPLE.filter(p=>!S.group.includes(p.id)),ex=PEOPLE.find(p=>fold(p.n)===v),hit=ex?[ex]:free.filter(p=>fold(p.n).includes(v));
+  if(hit.length===1){addTo(hit[0]);const i=$("gadd");i&&i.focus();return}
+  $("gout").innerHTML=!hit.length?"<p>No laureate has that name, or they are already in the group.</p>":hit.length>12?`<p>${hit.length} names match. Type a little more.</p>`:`<ul class="names">${hit.map(p=>`<li><button data-add="${p.id}">${esc(p.n)}</button></li>`).join("")}</ul>`}
+
+/* ---------- age when they won ---------- */
+const median=l=>{const s=l.slice().sort((a,b)=>a-b),m=s.length>>1;return s.length%2?s[m]:(s[m-1]+s[m])/2};
+let dots=[];
+const ageX=y=>30+(y-1900)/(Math.floor(TODAY)-1900)*268, ageY=v=>188-(v-15)/85*176;
+function agesPanel(){
+  dots=pool().filter(p=>!p.org).flatMap(p=>active(p).map(a=>({p,a,v:awAge(p,a).v})));const Y=Math.floor(TODAY),span=(a,b)=>dots.filter(d=>d.a.y>=a&&d.a.y<=b).map(d=>d.v);
+  let h=`<button class="close" aria-label="Close">×</button><h2>Age when they won</h2>`;if(!dots.length)return h+`<p>Turn on a prize above to see ages.</p>`;
+  const lo=Math.min(...dots.map(d=>d.a.y)),old=span(lo,lo+19),neu=span(Y-19,Y),r=v=>String(Math.round(v*2)/2);
+  h+=`<p>The median age was ${r(median(old))} from ${lo} to ${lo+19}${neu.length?`, and ${r(median(neu))} from ${Y-19} to ${Y}`:""}.</p>`;
+  let g="";for(const v of [20,40,60,80,100])g+=`<path d="M30 ${ageY(v)}H298" stroke="var(--rule)"/><text x="24" y="${ageY(v)+4}" text-anchor="end">${v}</text>`;
+  for(const y of [1900,1940,1980,2020])g+=`<text x="${ageX(y)}" y="206" text-anchor="${y===1900?"start":"middle"}">${y}</text>`;
+  g+=dots.map(d=>`<circle cx="${ageX(d.a.y).toFixed(1)}" cy="${ageY(d.v).toFixed(1)}" r="${dots.length>400?1.8:2.6}" fill="var(--${d.a.c})" fill-opacity="${dots.length>400?.5:.65}"/>`).join("");
+  let path="";for(let d=1900;d<=Y;d+=10){const l=span(d,d+9);if(l.length<3){path+=" ";continue}const m=ageY(median(l)).toFixed(1);path+=`M${ageX(Math.max(d,lo)).toFixed(1)} ${m}H${ageX(Math.min(d+10,Y)).toFixed(1)}`}
+  g+=`<path d="${path}" stroke="var(--sheet)" stroke-width="5" fill="none"/><path d="${path}" stroke="var(--ink)" stroke-width="2.5" fill="none"/><circle id="agehot" r="5" fill="none" stroke="var(--ink)" stroke-width="2" visibility="hidden"/>`;
+  h+=`<svg id="ages" viewBox="0 0 306 212" role="img" aria-label="Age at the prize against year of the prize, one dot for each award, with the median for each decade">${g}</svg><p class="muted">Each dot is one award. The dark lines are the median for each decade. Click a dot to see who it was.</p>`;
+  const s=dots.slice().sort((a,b)=>a.v-b.v),li=l=>`<ul class="names">${l.map(d=>`<li>${lk(d.p)}, ${d.v}</li>`).join("")}</ul>`;
+  return h+`<div class="two"><div><h3>Youngest</h3>${li(s.slice(0,5))}</div><div><h3>Oldest</h3>${li(s.slice(-5).reverse())}</div></div>`}
+function nearDot(e){const b=$("ages").getBoundingClientRect(),k=306/b.width,x=(e.clientX-b.left)*k,y=(e.clientY-b.top)*k;let m=null,md=14;for(const d of dots){const q=Math.hypot(ageX(d.a.y)-x,ageY(d.v)-y);if(q<md){md=q;m=d}}return m}
+panel.onpointermove=e=>{if(!$("ages"))return;const d=e.target.closest("#ages")&&nearDot(e),o=$("agehot");if(!d){o.setAttribute("visibility","hidden");tip.hidden=true;return}
+  o.setAttribute("cx",ageX(d.a.y));o.setAttribute("cy",ageY(d.v));o.setAttribute("visibility","visible");if(e.pointerType!=="touch")showTip(e,`<b>${esc(d.p.n)}</b>${CATS[d.a.c].n} ${d.a.y}, aged ${awAge(d.p,d.a).s}`)};
+panel.onpointerleave=()=>{tip.hidden=true};
+
+const happened=y=>milestones().filter(e=>e.y===y).map(e=>`<div class="evt"><strong>${esc(e.n)}</strong><p>${esc(e.t)}</p>${e.p?who(e.p.map(k=>byId.get(k))):""}</div>`).join("");
 const lk=p=>`<button class="lk" data-go="${p.id}">${S.cats.size>1||!p.a.some(a=>S.cats.has(a.c))?`<span class="dot" style="background:var(--${first(p).c})" title="${CATS[first(p).c].n}"></span>`:""}${esc(p.n)}</button>`;
 const who=ps=>`<ul class="names">${ps.map(p=>`<li>${lk(p)}</li>`).join("")}</ul>`;
 const solvays=(ys,pre="",name="")=>pre+ys.map(y=>`<button class="lk" data-solvay="${y}">${name||y}</button>`).join(", ");
@@ -496,14 +610,30 @@ function overlapText(p,q){const s=Math.max(p.B,q.B),e=Math.min(p.D,q.D);const [o
   return t+"</p>"}
 
 /* ---------- state in the address, so a view can be shared ---------- */
-let quiet=false;
-function save(){if(quiet)return;const o=[];if(S.sel)o.push("who="+S.sel.id);if(S.cats.size!==1||!S.cats.has("phy"))o.push("prizes="+[...S.cats].join(","));if(S.year!=null)o.push("year="+S.year);if(S.sort!=="award")o.push("order="+S.sort);if(S.solvay)o.push("solvay="+S.solvay);if(S.links)o.push("links=1");
-  try{history.replaceState(null,"",o.length?"#"+o.join("&"):location.pathname+location.search)}catch(e){}}
-function load(hash){const h=new URLSearchParams(hash);const c=(h.get("prizes")||"phy").split(",").filter(k=>CATS[k]);S.cats=new Set(c.length?c:["phy"]);
-  S.year=/^\d{4}$/.test(h.get("year")||"")?+h.get("year"):null;S.sort=["award","birth","age","name"].includes(h.get("order"))?h.get("order"):"award";S.rel=null;S.hide=false;S.cmp=null;S.fit=true;S.links=h.get("links")==="1";S.solvay=SOLVAY[h.get("solvay")]?+h.get("solvay"):null;S.key=false;if(S.solvay)S.hide=true;
-  const p=byId.get(h.get("who"));S.sel=p||null;if(p&&!p.a.some(a=>S.cats.has(a.c)))S.cats.add(p.a[0].c);
+const homeView=()=>innerWidth<760?"compact":"overview";
+function state(share){const o=[];if(S.sel)o.push("who="+S.sel.id);if(S.cats.size!==1||!S.cats.has("phy"))o.push("prizes="+[...S.cats].join(","));if(S.year!=null)o.push("year="+S.year);if(S.sort!=="award")o.push("order="+S.sort);if(S.solvay)o.push("solvay="+S.solvay);if(S.links)o.push("links=1");
+  if(S.group.length&&(S.only||!share)){o.push("group="+S.group.join(","));if(S.title)o.push("title="+encodeURIComponent(S.title));if(!S.only)o.push("show=all")}
+  if(S.miles)o.push("milestones=1");if(S.ages)o.push("ages=1");if(S.q.trim())o.push("find="+encodeURIComponent(S.q.trim()));if(S.live)o.push("living=1");if(S.view!==homeView())o.push("view="+S.view);
+  if(S.rel)o.push("with="+S.rel);if(S.hide&&!S.solvay)o.push("hide=1");if(S.cmp)o.push("and="+S.cmp.id);if(!S.fit)o.push(`span=${S.x0.toFixed(1)},${S.x1.toFixed(1)}`);return o.join("&")}
+let st=0;function save(){clearTimeout(st);const h=state();try{history.replaceState(null,"",h?"#"+h:location.pathname+location.search)}catch(e){}
+  document.title=(grouped()&&S.title?S.title+" | ":"")+"Laureate Lifelines"}
+function saveSoon(){clearTimeout(st);st=setTimeout(save,300)}
+function load(hash){clearTimeout(st);const h=new URLSearchParams(hash);const c=(h.get("prizes")||"phy").split(",").filter(k=>CATS[k]);S.cats=new Set(c.length?c:["phy"]);
+  S.year=/^\d{4}$/.test(h.get("year")||"")?+h.get("year"):null;S.sort=["award","birth","age","won","name"].includes(h.get("order"))?h.get("order"):"award";S.fit=true;S.links=h.get("links")==="1";S.solvay=SOLVAY[h.get("solvay")]?+h.get("solvay"):null;S.key=S.shut=false;
+  const p=byId.get(h.get("who"));S.sel=p||null;
+  const g=[...new Set((h.get("group")||"").split(","))].filter(k=>byId.has(k));S.only=false;if(g.length){S.group=g;S.title=(h.get("title")||"").slice(0,60);S.only=h.get("show")!=="all";if(S.only){S.was=["phy"];if(!h.get("prizes"))regroup()}}
+  S.miles=h.get("milestones")==="1";S.ages=h.get("ages")==="1";S.q=h.get("find")||"";S.live=h.get("living")==="1";if(["overview","compact","detailed"].includes(h.get("view")))S.view=h.get("view");
+  S.rel=p&&["peers","seen","adult"].includes(h.get("with"))?h.get("with"):null;S.hide=!!S.solvay||h.get("hide")==="1"&&!!(S.rel||S.year!=null);S.cmp=p&&byId.get(h.get("and"))||null;
+  if(p&&!p.a.some(a=>S.cats.has(a.c)))S.cats.add(p.a[0].c);
+  const z=(h.get("span")||"").split(",").map(Number);if(z.length===2&&z[1]-z[0]>=14&&z[0]>=1800&&z[1]<TODAY+40){S.fit=false;S.x0=z[0];S.x1=z[1]}
   sync();refresh();drawPanel();if(p)reveal(p)}
-function sync(){document.querySelectorAll("#prizes input").forEach(i=>i.checked=S.cats.has(i.value));$("sort").value=S.sort;$("yr").value=S.year??"";$("live").checked=S.live;$("links").checked=S.links;$("q").value=S.q;document.querySelectorAll("#views button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===S.view))}
+async function share(b){ // the phone's own share sheet where there is one, the clipboard elsewhere
+  const h=state(true),u=location.href.split("#")[0]+(h?"#"+h:"");
+  if(matchMedia("(pointer:coarse)").matches&&navigator.share){try{await navigator.share({title:document.title,url:u})}catch(e){}return}
+  let ok=true;try{await navigator.clipboard.writeText(u)}catch(e){const t=document.createElement("textarea");t.value=u;t.style.cssText="position:fixed;opacity:0";document.body.append(t);t.select();try{ok=document.execCommand("copy")}catch(_){ok=false}t.remove();b.focus()}
+  if(!ok){prompt("Copy this link",u);return}
+  if(!b.dataset.was)b.dataset.was=b.textContent;b.textContent="Link copied";clearTimeout(b._t);b._t=setTimeout(()=>{b.textContent=b.dataset.was},2000)}
+function sync(){document.querySelectorAll("#prizes input").forEach(i=>i.checked=S.cats.has(i.value));$("sort").value=S.sort;$("yr").value=S.year??"";$("live").checked=S.live;$("links").checked=S.links;$("miles").checked=S.miles;$("events").hidden=!S.miles;$("grp").textContent="Your group"+(S.group.length?` (${S.group.length})`:"");$("grp").setAttribute("aria-pressed",S.only);$("q").value=S.q;document.querySelectorAll("#views button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===S.view))}
 function reveal(p){const i=rows.findIndex(r=>r.p===p);if(i<0)return;const t=i*rh;if(t<scroll.scrollTop+20||t>scroll.scrollTop+H-rh-(innerWidth<=1000?H*.5:20))scroll.scrollTop=Math.max(0,t-H*(innerWidth<=1000?.2:.4))}
 function select(p,show){S.sel=p;S.rel=null;S.cmp=null;S.hide=false;S.key=false;if(p){S.year=S.solvay=null;if(!p.a.some(a=>S.cats.has(a.c)))S.cats.add(p.a[0].c)}sync();refresh();if(p&&show&&!rows.some(r=>r.p===p)){S.q="";S.live=false;sync();refresh()}drawPanel();panel.scrollTop=0;if(p&&show)reveal(p);draw()}
 function pinYear(y){S.year=y;S.solvay=null;S.sel=null;S.rel=null;S.hide=false;S.key=false;sync();refresh();drawPanel();panel.scrollTop=0}
@@ -511,22 +641,41 @@ function pinYear(y){S.year=y;S.solvay=null;S.sel=null;S.rel=null;S.hide=false;S.
 /* ---------- events ---------- */
 $("prizes").innerHTML=CK.map(k=>`<label style="--c:var(--${k})"><input type="checkbox" value="${k}"><span>${CATS[k].n} <span class="n">${PEOPLE.filter(p=>p.a.some(a=>a.c===k)).length}</span></span></label>`).join("");
 $("prizes").onchange=e=>{e.target.checked?S.cats.add(e.target.value):S.cats.delete(e.target.value);if(S.sel&&!S.sel.a.some(a=>S.cats.has(a.c)))S.sel=null,S.rel=null;S.fit=true;refresh();drawPanel()};
-$("q").oninput=e=>{S.q=e.target.value;scroll.scrollTop=0;refresh()};
-$("sort").onchange=e=>{S.sort=e.target.value;refresh();if(S.sel)reveal(S.sel)};
+$("q").oninput=e=>{S.q=e.target.value;scroll.scrollTop=0;build();layout();draw();saveSoon()};
+$("sort").onchange=e=>{const was=S.ages;S.sort=e.target.value;S.ages=S.sort==="won"&&innerWidth>1000;refresh();if(was!==S.ages&&!S.sel)drawPanel();if(S.sel)reveal(S.sel);else scroll.scrollTop=0};
+$("miles").onchange=e=>{S.miles=e.target.checked;$("events").hidden=!S.miles;refresh()};
+$("share").onclick=e=>share(e.currentTarget);
+$("grp").onclick=()=>{if(!S.only||S.sel||S.year!=null||S.key)enter();else if(S.shut){S.shut=false;drawPanel()}else leave()};
+$("evs").onclick=e=>{const b=e.target.closest("[data-ev]");if(!b)return;const y=+b.dataset.ev;hideTip();if(y===S.year)close();else pinYear(y);draw();const n=$("evs").querySelector(`[data-ev="${y}"]`);n&&n.focus({preventScroll:true})};
+$("evs").onpointermove=e=>{const b=e.target.closest("[data-ev]");if(e.pointerType==="touch")return;if(!b){if(hoverYear!=null){hideTip();draw()}return}const y=+b.dataset.ev;if(y!==hoverYear){hoverYear=y;hover=-1;draw()}showTip(e,milestones().filter(m=>m.y===y).map(m=>`<b>${y}: ${esc(m.n)}</b>${esc(m.t)}`).join("<br>"))};
+$("evs").onpointerleave=()=>{hideTip();draw()};
 $("live").onchange=e=>{S.live=e.target.checked;refresh()};
 $("links").onchange=e=>{S.links=e.target.checked;draw();save()};
 $("yr").onchange=e=>{const y=parseInt(e.target.value,10);if(!e.target.value){S.year=null;refresh();drawPanel()}else if(y>=1840&&y<=Math.floor(TODAY))pinYear(y);else sync()};
-$("views").onclick=e=>{const v=e.target.dataset.v;if(!v)return;const mid=(scroll.scrollTop+H/2)/rh;S.view=v;sync();build();layout();scroll.scrollTop=mid*rh-H/2;if(S.sel)reveal(S.sel);draw()};
+$("views").onclick=e=>{const v=e.target.dataset.v;if(!v)return;const mid=(scroll.scrollTop+H/2)/rh;S.view=v;sync();build();layout();save();scroll.scrollTop=mid*rh-H/2;if(S.sel)reveal(S.sel);draw()};
 $("keybtn").onclick=()=>{S.sel=null;S.year=S.solvay=null;S.key=true;sync();refresh();drawPanel()};
-panel.onclick=e=>{const b=e.target.closest("button");if(!b)return;
-  if(b.classList.contains("close")){S.year=S.solvay=null;S.key=false;select(null);return}
+function close(){ // one step back: a person or year first, then the group or the ages
+  if(S.sel||S.year!=null||S.solvay||S.key){S.year=S.solvay=null;S.key=false;select(null)}
+  else if(S.only){if(innerWidth<=1000&&!S.shut&&S.group.length){S.shut=true;drawPanel()}else leave()}
+  else if(S.ages){S.ages=false;save();drawPanel()}}
+panel.onclick=e=>{if(e.target.closest("#ages")){const d=nearDot(e);tip.hidden=true;if(d)select(d.p,true);return}
+  const b=e.target.closest("button");if(!b)return;
+  const d=b.dataset;if(b.classList.contains("close")){close();return}
+  if(d.add){const sel=S.sel;addTo(byId.get(d.add));const n=sel?panel.querySelector("[data-drop]"):$("gadd");n&&n.focus({preventScroll:true});return}
+  if(d.drop){drop(d.drop);const n=S.sel?panel.querySelector("[data-add]"):$("gadd");n&&n.focus({preventScroll:true});return}
+  if(d.group){enter();return} if(d.leave){leave();return} if(d.share){share(b);return}
+  if(d.clear){S.undo=[S.group,S.title];S.group=[];S.title="";changed();return}
+  if(d.undo){[S.group,S.title]=S.undo;S.undo=null;changed();return}
   if(b.dataset.go)select(byId.get(b.dataset.go),true);
-  else if(b.dataset.solvay){S.sel=null;S.year=null;S.rel=null;S.solvay=+b.dataset.solvay;S.hide=true;SOLVAY[S.solvay].p.forEach(k=>{const p=byId.get(k);if(!p.a.some(a=>S.cats.has(a.c)))S.cats.add(p.a[0].c)});S.fit=true;sync();refresh();drawPanel();panel.scrollTop=0;scroll.scrollTop=0}
+  else if(b.dataset.solvay){if(S.only){S.only=false;S.cats=new Set(S.was)}S.sel=null;S.year=null;S.rel=null;S.solvay=+b.dataset.solvay;S.hide=true;SOLVAY[S.solvay].p.forEach(k=>{const p=byId.get(k);if(!p.a.some(a=>S.cats.has(a.c)))S.cats.add(p.a[0].c)});S.fit=true;sync();refresh();drawPanel();panel.scrollTop=0;scroll.scrollTop=0}
   else if(b.dataset.more){b.dataset.more.split(",").forEach(k=>S.cats.add(k));S.fit=true;sync();refresh();drawPanel();if(S.sel)reveal(S.sel)}
   else if(b.dataset.rel){S.rel=S.rel===b.dataset.rel?null:b.dataset.rel;if(!S.rel)S.hide=false;refresh();drawPanel();if(S.sel)reveal(S.sel);const n=panel.querySelector(`[data-rel="${b.dataset.rel}"]`);n&&n.focus({preventScroll:true})}
   else if(b.dataset.try)load(b.dataset.try)};
+panel.oninput=e=>{if(e.target.id==="gname"){S.title=e.target.value.replace(/\s+/g," ").slice(0,60);grow();saveSoon()}
+  if(e.target.id==="gadd"&&(!e.inputType||e.inputType==="insertReplacementText")&&PEOPLE.some(p=>p.n===e.target.value))findAdd(e.target.value)};
+panel.onkeydown=e=>{if(e.key==="Enter"&&e.target.id==="gadd"){e.preventDefault();findAdd(e.target.value)}else if(e.key==="Enter"&&e.target.id==="gname")e.target.blur()};
 panel.onchange=e=>{if(e.target.id==="hide"){S.hide=e.target.checked;refresh();if(S.sel)reveal(S.sel)}
-  if(e.target.id==="cmp"){const v=fold(e.target.value.trim()),q=v&&(PEOPLE.find(p=>fold(p.n)===v)||PEOPLE.find(p=>!p.org&&p!==S.sel&&fold(p.n).includes(v)));S.cmp=q||null;if(q)e.target.value=q.n;$("out").innerHTML=q?compare(S.sel,q):v?"<p>No laureate has that name. Pick one from the list.</p>":""}};
+  if(e.target.id==="cmp"){const v=fold(e.target.value.trim()),q=v&&(PEOPLE.find(p=>fold(p.n)===v)||PEOPLE.find(p=>!p.org&&p!==S.sel&&fold(p.n).includes(v)));S.cmp=q||null;if(q)e.target.value=q.n;$("out").innerHTML=q?compare(S.sel,q):v?"<p>No laureate has that name. Pick one from the list.</p>":"";save()}};
 labels.onclick=e=>{const b=e.target.closest("[data-id]");if(b){const p=byId.get(b.dataset.id);select(p===S.sel?null:p);scroll.focus({preventScroll:true})}};
 scroll.addEventListener("scroll",()=>{hideTip();draw()},{passive:true});
 const rowAt=e=>{const y=e.clientY-scroll.getBoundingClientRect().top+scroll.scrollTop-(S.view==="overview"?4:0);const i=Math.floor(y/rh);return rows[i]?i:-1};
@@ -534,13 +683,13 @@ function hideTip(){tip.hidden=true;hover=-1;hoverYear=null}
 function showTip(e,h){tip.innerHTML=h;tip.hidden=false;const r=tip.getBoundingClientRect();tip.style.left=Math.min(innerWidth-r.width-8,e.clientX+16)+"px";tip.style.top=(e.clientY+22+r.height>innerHeight?e.clientY-r.height-14:e.clientY+18)+"px"}
 let drag=null;
 function move(e){
-  if(drag){const dx=e.clientX-drag.x;if(Math.abs(dx)>4)drag.on=true;if(drag.on&&!S.fit){const k=dx/W*(drag.b-drag.a);S.x0=drag.a-k;S.x1=drag.b-k;clamp();tip.hidden=true;draw()}return}
+  if(drag){const dx=e.clientX-drag.x;if(Math.abs(dx)>4)drag.on=true;if(drag.on&&!S.fit){const k=dx/W*(drag.b-drag.a);S.x0=drag.a-k;S.x1=drag.b-k;clamp();tip.hidden=true;draw();saveSoon()}return}
   if(e.pointerType==="touch")return;
   const x=e.clientX-plot.getBoundingClientRect().left;hoverYear=x>=0&&x<=W&&T(x)<=TODAY?Math.floor(T(x)):null;
   if(e.currentTarget===strip){hover=-1;tip.hidden=true;strip.title=""}
   else{hover=rowAt(e);const r=rows[hover];if(!r)tip.hidden=true;
     else if(r.gap)showTip(e,`<b>${r.gap}</b>Not awarded${r.note?", "+r.note:""}`);
-    else{const p=r.p;showTip(e,`<b>${esc(p.n)}</b>${p.org?(p.d?"Active "+p.b.slice(0,4)+"–"+p.d.slice(0,4):"Founded "+p.b.slice(0,4)+", still active"):p.b.slice(0,4)+(p.d?"–"+p.d.slice(0,4):", still living")}<br>${p.a.map(a=>CATS[a.c].n+" "+a.y+(a.k?", "+esc(a.k):"")).join("<br>")}`)}}
+    else{const p=r.p;showTip(e,`<b>${esc(p.n)}</b>${p.org?(p.d?"Active "+p.b.slice(0,4)+"–"+p.d.slice(0,4):"Founded "+p.b.slice(0,4)+", still active"):p.b.slice(0,4)+(p.d?"–"+p.d.slice(0,4):", still living")}<br>${p.a.map(a=>CATS[a.c].n+" "+a.y+(S.sort==="won"&&!p.org?", aged "+awAge(p,a).s:"")+(a.k?", "+esc(a.k):"")).join("<br>")}`)}}
   draw()}
 for(const cv of [strip,plot]){cv.onpointermove=move;cv.onpointerleave=()=>{hideTip();draw()};
   cv.onpointerdown=e=>{drag={x:e.clientX,a:S.x0,b:S.x1,on:false};try{cv.setPointerCapture(e.pointerId)}catch(_){}};
@@ -549,19 +698,19 @@ for(const cv of [strip,plot]){cv.onpointermove=move;cv.onpointerleave=()=>{hideT
     if(cv===strip){const y=Math.floor(T(x));if(y>=1840&&y<=TODAY)y===S.year?(S.year=null,refresh(),sync(),drawPanel()):pinYear(y)}
     else{const r=rows[rowAt(e)];hideTip();select(r&&r.p&&r.p!==S.sel?r.p:null);scroll.focus({preventScroll:true})}}}
 function clamp(){const s=S.x1-S.x0,hi=TODAY+s*.06;if(S.x0<1810){S.x0=1810;S.x1=1810+s}if(S.x1>hi){S.x1=hi;S.x0=hi-s}}
-function zoom(f,cx){const t=T(cx),k=(t-S.x0)/(S.x1-S.x0);let s=(S.x1-S.x0)*f;const full=TODAY-1810;if(s>=full){S.fit=true;layout();draw();return}s=Math.max(15,s);S.fit=false;S.x0=t-k*s;S.x1=S.x0+s;clamp();draw()}
+function zoom(f,cx){const t=T(cx),k=(t-S.x0)/(S.x1-S.x0);let s=(S.x1-S.x0)*f;const full=TODAY-1810;saveSoon();if(s>=full){S.fit=true;layout();draw();return}s=Math.max(15,s);S.fit=false;S.x0=t-k*s;S.x1=S.x0+s;clamp();draw()}
 const mid=()=>S.year!=null?X(S.year+.5):S.sel?X((S.sel.B+S.sel.D)/2):W*.6;
-$("zi").onclick=()=>zoom(.7,mid());$("zo").onclick=()=>zoom(1/.7,W/2);$("zf").onclick=()=>{S.fit=true;layout();draw()};
-$("chart").addEventListener("wheel",e=>{if(e.ctrlKey||e.metaKey){e.preventDefault();zoom(Math.exp(e.deltaY*.004),e.clientX-plot.getBoundingClientRect().left)}else if(Math.abs(e.deltaX)>Math.abs(e.deltaY)&&!S.fit){e.preventDefault();const k=e.deltaX/W*(S.x1-S.x0);S.x0+=k;S.x1+=k;clamp();draw()}},{passive:false});
+$("zi").onclick=()=>zoom(.7,mid());$("zo").onclick=()=>zoom(1/.7,W/2);$("zf").onclick=()=>{S.fit=true;layout();draw();save()};
+$("chart").addEventListener("wheel",e=>{if(e.ctrlKey||e.metaKey){e.preventDefault();zoom(Math.exp(e.deltaY*.004),e.clientX-plot.getBoundingClientRect().left)}else if(Math.abs(e.deltaX)>Math.abs(e.deltaY)&&!S.fit){e.preventDefault();const k=e.deltaX/W*(S.x1-S.x0);S.x0+=k;S.x1+=k;clamp();draw();saveSoon()}},{passive:false});
 scroll.onkeydown=e=>{const d={ArrowDown:1,ArrowUp:-1}[e.key];if(d){e.preventDefault();let i=rows.findIndex(r=>r.p===S.sel);i=i<0?(d>0?-1:rows.length):i;do i+=d;while(rows[i]&&rows[i].gap);if(rows[i])select(rows[i].p,true)}
   else if(e.key==="+"||e.key==="=")zoom(.7,mid());else if(e.key==="-")zoom(1/.7,W/2);else if(e.key==="0")$("zf").click()};
-addEventListener("keydown",e=>{if(e.key==="Escape"&&(S.sel||S.year!=null||S.solvay||S.key)){S.year=S.solvay=null;S.key=false;select(null)}});
+addEventListener("keydown",e=>{if(e.key==="Escape"&&!e.target.matches("#gadd,#gname"))close()});
 addEventListener("hashchange",()=>load(location.hash.slice(1)));
 matchMedia("(prefers-color-scheme:dark)").addEventListener("change",()=>{colors();draw()});
 new ResizeObserver(()=>{const w=scroll.clientWidth-LW;if(w!==W||scroll.clientHeight!==H){layout();draw()}}).observe(scroll);
 document.documentElement.style.setProperty("--flags",`url(${FLAGS.src})`);
 colors();load(location.hash.slice(1));
-document.fonts&&document.fonts.ready.then(draw);
+document.fonts&&document.fonts.ready.then(()=>{evKey="";draw()});
 </script>
 </body>
 </html>

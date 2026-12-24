@@ -4,6 +4,10 @@ An interactive timeline of every Nobel laureate and Fields medalist: when they l
 
 Each line is a life. It is thin before the prize and thick after it, with an arrow if the person is still living.
 
+## Share a view
+
+The web address always holds the current view, and the Share button copies it. A group travels in the link, so nothing is stored anywhere.
+
 ## Change something
 
 Edit the files in `data/`. The page rebuilds and publishes itself when the change reaches `main`.
@@ -14,6 +18,7 @@ Edit the files in `data/`. The page rebuilds and publishes itself when the chang
 | `family.json` | Family ties: first person, second person, what the first is to the second, what the second is to the first |
 | `solvay.json` | Laureates at the early Solvay Conferences on Physics |
 | `earlier_teachers.json` | Teachers of teachers who never won, used to trace how two people connect |
+| `events.json` | Milestones: `y` year, `n` name, `t` sentence, `r` importance (1 is shown first), `c` prizes it belongs with (all if left out), `p` laureates involved |
 | `gap_notes.json` | Reasons a prize was not awarded in a given year |
 | `overrides.json` | Corrections that win over the official data, each with a reason. An empty `d` keeps a line open |
 
@@ -62,5 +67,6 @@ These always need a person: topics, teachers, family ties, nationality, and Fiel
 - Teachers of Fields medalists: Mathematics Genealogy Project and Wikipedia
 - Fields medalists, newer physics laureates, family ties and recent deaths: Wikipedia, Wikidata and news reports
 - Solvay rosters: published photograph captions and participant lists, so anyone missing from those may be missing here
+- Milestone dates: Wikipedia
 - Portraits: loaded from Wikipedia and Wikimedia Commons, under each image's own license
 - Flags: flag-icons (MIT). Typefaces: Libre Franklin and Libre Baskerville (SIL Open Font License)
